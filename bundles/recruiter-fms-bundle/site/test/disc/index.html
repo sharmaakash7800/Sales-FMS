@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DISC Personality Assessment — __APP_NAME__</title>
+<style>
+  :root{ --paper:#F4F2ED; --ink:#1C2130; --soft:#4A5064; --line:#D8D4C8; --accent:#3D5A5A; --warn:#B4552F; --card:#fff; }
+  *{ box-sizing:border-box; }
+  body{ margin:0; background:var(--paper); color:var(--ink); font-family:Georgia,'Times New Roman',serif; line-height:1.5; }
+  .wrap{ max-width:760px; margin:0 auto; padding:28px 18px 60px; }
+  h1{ font-size:1.6rem; margin:0 0 4px; }
+  .tag{ font-family:ui-monospace,Consolas,monospace; font-size:.75rem; letter-spacing:.12em; text-transform:uppercase; color:var(--accent); }
+  .card{ background:var(--card); border:1px solid var(--line); padding:16px 18px; margin:14px 0; }
+  .card h3{ margin:0 0 10px; font-size:1rem; }
+  input[type=text],input[type=tel],input[type=email]{ width:100%; padding:10px; font:inherit; border:1px solid var(--line); background:#FAFAF6; margin-bottom:8px; }
+  .q{ font-weight:bold; margin-bottom:8px; }
+  .q .n{ display:inline-block; min-width:26px; color:var(--accent); }
+  label.o{ display:flex; gap:10px; align-items:flex-start; padding:8px 10px; border:1px solid var(--line); margin:6px 0; cursor:pointer; background:#FCFBF8; }
+  label.o:hover{ border-color:var(--accent); }
+  label.o input{ margin-top:4px; }
+  .card.miss{ border-color:var(--warn); }
+  button{ font:inherit; font-weight:bold; background:var(--ink); color:#fff; border:0; padding:12px 22px; cursor:pointer; }
+  button:disabled{ opacity:.5; cursor:default; }
+  .err{ color:var(--warn); margin-top:8px; display:none; }
+  .done{ text-align:center; padding:40px 18px; }
+  .prog{ position:sticky; top:0; background:var(--paper); padding:8px 0; font-family:ui-monospace,Consolas,monospace; font-size:.8rem; color:var(--soft); z-index:2; }
+</style>
+</head>
+<body>
+<div class="wrap" id="app">
+  <div class="tag">__APP_NAME__ · Recruitment</div>
+  <h1>DISC Personality Assessment</h1>
+  <p>Choose the option that describes you best. There are no right or wrong answers — answer honestly. (20 questions · ~5 minutes)</p>
+  <div class="card">
+    <h3>Your details</h3>
+    <input type="text" id="f-name" placeholder="Full name * (पूरा नाम)">
+    <input type="tel" id="f-phone" inputmode="numeric" placeholder="10-digit mobile number * (फ़ोन)">
+    <input type="email" id="f-email" placeholder="Email (optional) (ईमेल)">
+    <input type="text" id="f-role" placeholder="Applied role (आवेदन की भूमिका)">
+  </div>
+  <div class="prog" id="prog">0 / 20 answered</div>
+  <div id="qs"></div>
+  <div class="err" id="err"></div>
+  <p><button id="submit" onclick="submitDisc()">Submit</button></p>
+</div>
+<script>
+var QUESTIONS = [ {
+    q: "When working in a team, I usually… (टीम में काम करते समय मैं आमतौर पर...)",
+    o: [ "A. Take charge and make quick decisions — नेतृत्व करता हूँ और तुरंत निर्णय लेता हूँ", "B. Motivate others and build excitement — दूसरों को प्रेरित करता हूँ और उत्साह बढ़ाता हूँ", "C. Stay calm and support others — शांत रहता हूँ और दूसरों की मदद करता हूँ", "D. Follow rules and ensure accuracy — नियमों का पालन करता हूँ और सटीकता बनाए रखता हूँ" ]
+}, {
+    q: "My biggest strength at work is… (मेरी कार्यस्थल पर सबसे बड़ी ताकत है...)",
+    o: [ "A. Getting results — परिणाम लाना", "B. Inspiring others — दूसरों को प्रेरित करना", "C. Being reliable — भरोसेमंद होना", "D. Being precise — सटीकता रखना" ]
+}, {
+    q: "I prefer to work in an environment that is… (मुझे ऐसे माहौल में काम करना पसंद है जो...)",
+    o: [ "A. Fast-paced and competitive — तेज़ और प्रतिस्पर्धी हो", "B. Fun and engaging — मजेदार और लोगों से जुड़ा हो", "C. Predictable and steady — स्थिर और अनुमानित हो", "D. Structured and organized — व्यवस्थित और अनुशासित हो" ]
+}, {
+    q: "When I face a challenge, I tend to… (जब मुझे चुनौती मिलती है, तो मैं...)",
+    o: [ "A. Take control immediately — तुरंत नियंत्रण लेता हूँ", "B. Look for creative ideas — रचनात्मक विचार खोजता हूँ", "C. Wait and observe — शांत रहता हूँ और देखता हूँ", "D. Analyze all details first — पहले सभी विवरणों का विश्लेषण करता हूँ" ]
+}, {
+    q: "People often describe me as… (लोग मुझे अक्सर ऐसे बताते हैं...)",
+    o: [ "A. Assertive — आत्मविश्वासी", "B. Talkative — मिलनसार और बातूनी", "C. Kind — दयालु", "D. Serious — गंभीर" ]
+}, {
+    q: "In meetings, I usually… (मीटिंग में मैं आमतौर पर...)",
+    o: [ "A. Drive discussion to decisions — बातचीत को निर्णय की ओर ले जाता हूँ", "B. Share stories and connect — बातें करता हूँ और जुड़ाव बनाता हूँ", "C. Listen patiently — धैर्यपूर्वक सुनता हूँ", "D. Take notes and stay factual — नोट्स बनाता हूँ और तथ्यों पर ध्यान देता हूँ" ]
+}, {
+    q: "When others disagree with me… (जब लोग मुझसे असहमत होते हैं...)",
+    o: [ "A. I argue my point strongly — अपने विचार पर डटा रहता हूँ", "B. I try to convince them nicely — विनम्रता से समझाने की कोशिश करता हूँ", "C. I avoid conflict — टकराव से बचता हूँ", "D. I use data to prove my point — तथ्यों से बात साबित करता हूँ" ]
+}, {
+    q: "My main motivation is… (मेरा मुख्य प्रेरणा स्रोत है...)",
+    o: [ "A. Winning — जीतना", "B. Recognition — सराहना पाना", "C. Security — स्थिरता", "D. Accuracy — सटीकता" ]
+}, {
+    q: "Under stress, I tend to… (तनाव में मैं...)",
+    o: [ "A. Become demanding — कठोर/आदेशात्मक हो जाता हूँ", "B. Talk even more — ज़्यादा बातें करने लगता हूँ", "C. Withdraw — खुद में सिमट जाता हूँ", "D. Over-analyze — ज़्यादा विश्लेषण करता हूँ" ]
+}, {
+    q: "I measure success by… (मैं सफलता को मापता हूँ...)",
+    o: [ "A. Results achieved — हासिल किए गए परिणामों से", "B. People I’ve influenced — जिन लोगों पर असर डाला उनसे", "C. Harmony maintained — बनाए रखी गई शांति से", "D. Rules followed — पालन किए गए नियमों से" ]
+}, {
+    q: "While making decisions, I… (निर्णय लेते समय मैं...)",
+    o: [ "A. Decide fast — जल्दी निर्णय लेता हूँ", "B. Go with my gut — मन की सुनता हूँ", "C. Seek others’ opinions — दूसरों की राय लेता हूँ", "D. Do detailed analysis — विस्तार से विश्लेषण करता हूँ" ]
+}, {
+    q: "In conversations, I… (बातचीत में मैं...)",
+    o: [ "A. Stay direct — सीधा बोलता हूँ", "B. Express emotions openly — भावनाएँ खुलकर दिखाता हूँ", "C. Stay calm and polite — शांत और विनम्र रहता हूँ", "D. Stick to facts — तथ्यों पर रहता हूँ" ]
+}, {
+    q: "I handle new situations by… (नई परिस्थितियों को मैं...)",
+    o: [ "A. Taking charge — संभाल लेता हूँ", "B. Exploring enthusiastically — उत्साह से तलाश करता हूँ", "C. Adjusting gradually — धीरे-धीरे ढलता हूँ", "D. Checking the process — प्रक्रिया की जाँच करता हूँ" ]
+}, {
+    q: "My communication style is… (मेरी बातचीत की शैली है...)",
+    o: [ "A. Short and to the point — सीधी और संक्षिप्त", "B. Friendly and enthusiastic — दोस्ताना और जोशपूर्ण", "C. Gentle and respectful — विनम्र और आदरपूर्ण", "D. Formal and precise — औपचारिक और सटीक" ]
+}, {
+    q: "When working on a task, I value… (काम करते समय मैं सबसे अधिक महत्व देता हूँ...)",
+    o: [ "A. Speed — गति", "B. Fun — मज़ा", "C. Stability — स्थिरता", "D. Accuracy — सटीकता" ]
+}, {
+    q: "In a group, I am the one who… (एक समूह में मैं वह हूँ जो...)",
+    o: [ "A. Takes control — नियंत्रण लेता हूँ", "B. Keeps energy high — माहौल ऊर्जावान रखता हूँ", "C. Maintains peace — शांति बनाए रखता हूँ", "D. Ensures order — अनुशासन बनाए रखता हूँ" ]
+}, {
+    q: "If I fail, I usually… (अगर मैं असफल हो जाऊँ, तो मैं...)",
+    o: [ "A. Try harder — और ज़्यादा प्रयास करता हूँ", "B. Stay optimistic — सकारात्मक रहता हूँ", "C. Blame myself quietly — खुद को दोष देता हूँ", "D. Look for what went wrong — गलती ढूंढता हूँ" ]
+}, {
+    q: "People should see me as… (लोग मुझे ऐसे देखें...)",
+    o: [ "A. Strong — मजबूत", "B. Popular — लोकप्रिय", "C. Loyal — वफादार", "D. Correct — सही और अनुशासित" ]
+}, {
+    q: "I feel most comfortable when… (मुझे सबसे अच्छा लगता है जब...)",
+    o: [ "A. I’m in control — नियंत्रण मेरे पास हो", "B. Everyone’s happy — सभी खुश हों", "C. Everything’s steady — सब कुछ स्थिर हो", "D. The system is clear — सिस्टम स्पष्ट हो" ]
+}, {
+    q: "My leadership style is… (मेरी नेतृत्व शैली है...)",
+    o: [ "A. Commanding — आदेशात्मक", "B. Inspiring — प्रेरणादायक", "C. Supportive — सहयोगी", "D. Systematic — व्यवस्थित" ]
+} ];
+
+var QS = new URLSearchParams(location.search);
+
+function digits10(v) {
+    var d = String(v || "").replace(/\D/g, "");
+    return d.length > 10 ? d.slice(-10) : d;
+}
+
+function esc(s) {
+    return String(s).replace(/[&<>"]/g, function(c) {
+        return {
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;"
+        }[c];
+    });
+}
+
+document.getElementById("f-name").value = QS.get("name") || "";
+
+document.getElementById("f-phone").value = digits10(QS.get("phone"));
+
+document.getElementById("f-email").value = QS.get("email") || "";
+
+document.getElementById("f-role").value = QS.get("role") || "";
+
+document.getElementById("qs").innerHTML = QUESTIONS.map(function(q, i) {
+    return '<div class="card" id="q' + i + '"><div class="q"><span class="n">' + (i + 1) + ".</span>" + esc(q.q) + "</div>" + q.o.map(function(o, k) {
+        var L = "ABCD"[k];
+        return '<label class="o"><input type="radio" name="q' + i + '" value="' + L + '" onchange="prog()"><span>' + esc(o) + "</span></label>";
+    }).join("") + "</div>";
+}).join("");
+
+function answers() {
+    return QUESTIONS.map(function(q, i) {
+        var e = document.querySelector('input[name="q' + i + '"]:checked');
+        return e ? e.value : "";
+    });
+}
+
+function prog() {
+    var n = answers().filter(Boolean).length;
+    document.getElementById("prog").textContent = n + " / " + QUESTIONS.length + " answered";
+}
+
+function fail(m) {
+    var e = document.getElementById("err");
+    e.textContent = m;
+    e.style.display = "block";
+}
+
+function submitDisc(tries) {
+    tries = tries || 0;
+    var name = document.getElementById("f-name").value.trim(), phone = digits10(document.getElementById("f-phone").value);
+    var a = answers(), miss = a.map(function(x, i) {
+        return x ? -1 : i;
+    }).filter(function(i) {
+        return i >= 0;
+    });
+    document.querySelectorAll(".card.miss").forEach(function(c) {
+        c.classList.remove("miss");
+    });
+    if (!name) return fail("Please enter your full name.");
+    if (phone.length !== 10) return fail("Please enter your 10-digit mobile number.");
+    if (miss.length) {
+        miss.forEach(function(i) {
+            document.getElementById("q" + i).classList.add("miss");
+        });
+        document.getElementById("q" + miss[0]).scrollIntoView({
+            behavior: "smooth"
+        });
+        return fail("Please answer all questions (" + miss.length + " left).");
+    }
+    var b = document.getElementById("submit");
+    b.disabled = true;
+    b.textContent = "Submitting…";
+    document.getElementById("err").style.display = "none";
+    fetch("/rtest", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+            kind: "disc",
+            name: name,
+            phone: phone,
+            email: document.getElementById("f-email").value.trim(),
+            role: document.getElementById("f-role").value.trim(),
+            answers: a
+        })
+    }).then(function(r) {
+        return r.json();
+    }).then(function(j) {
+        if (!j.ok) throw new Error(j.error || "Save failed");
+        document.getElementById("app").innerHTML = '<div class="done"><h1>Thank you, ' + esc(name.split(" ")[0]) + " 🙏</h1><p>Your DISC assessment has been submitted to __APP_NAME__.<br>You can close this page.</p></div>";
+        window.scrollTo(0, 0);
+    }).catch(function(e) {
+        if (tries < 4) {
+            b.textContent = "Submitting… (retry " + (tries + 1) + ")";
+            setTimeout(function() {
+                submitDisc(tries + 1);
+            }, 2500 * (tries + 1));
+        } else {
+            b.disabled = false;
+            b.textContent = "Submit";
+            fail("Could not submit (" + e.message + "). Please try again.");
+        }
+    });
+}
+</script>
+</body>
+</html>

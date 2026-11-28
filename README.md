@@ -15,5 +15,9 @@ To publish a change: put the private zip's `private/` folder next to these files
 | `mgc-leave/` | MGC Leave | https://mgc-leave.pages.dev (employee form: `/leave`) |
 | `mgc-hiring-app/` | MGC Hiring App (Recruiter FMS) | https://my-hiring-app.pages.dev |
 
+| `bundles/recruiter-fms-bundle/` | Blank Hiring App bundle (v3) to set up for anyone | — |
+
+**Naya project banana hai? → [NEW-PROJECT.md](NEW-PROJECT.md)**
+
 Each folder is a complete app: put that app's `private/` folder (from its private zip) inside the folder and run `bash setup.sh` there.
 Keys, passwords and data are never stored here.

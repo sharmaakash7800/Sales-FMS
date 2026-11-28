@@ -1,0 +1,1011 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Abstract Reasoning Test — __APP_NAME__</title>
+<style>
+  :root{
+    --paper:#F4F2ED;
+    --ink:#1C2130;
+    --ink-soft:#4A5064;
+    --line:#D8D4C8;
+    --accent:#3D5A5A;
+    --accent-2:#B4552F;
+    --card:#FFFFFF;
+    --correct:#2F6E4F;
+    --wrong:#A6432F;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--paper);
+    color:var(--ink);
+    font-family:'Iowan Old Style','Palatino Linotype',Georgia,serif;
+    min-height:100vh;
+  }
+  .wrap{
+    max-width:760px;
+    margin:0 auto;
+    padding:36px 20px 80px;
+  }
+  .masthead{
+    display:flex;
+    justify-content:space-between;
+    align-items:baseline;
+    border-bottom:2px solid var(--ink);
+    padding-bottom:14px;
+    margin-bottom:6px;
+  }
+  .masthead h1{
+    font-size:1.5rem;
+    letter-spacing:0.02em;
+    margin:0;
+    font-weight:600;
+  }
+  .masthead .tag{
+    font-family:'Courier New',monospace;
+    font-size:0.72rem;
+    color:var(--ink-soft);
+    letter-spacing:0.08em;
+    text-transform:uppercase;
+  }
+  .progress-row{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    margin:18px 0 30px;
+    font-family:'Courier New',monospace;
+    font-size:0.78rem;
+    color:var(--ink-soft);
+  }
+  .progress-track{
+    flex:1;
+    height:6px;
+    background:var(--line);
+    position:relative;
+    overflow:hidden;
+  }
+  .progress-fill{
+    height:100%;
+    background:var(--accent);
+    width:0%;
+    transition:width .35s ease;
+  }
+  .difficulty-band{
+    font-family:'Courier New',monospace;
+    font-size:0.68rem;
+    text-transform:uppercase;
+    letter-spacing:0.1em;
+    color:var(--accent-2);
+    margin-bottom:6px;
+  }
+  #intro p{ line-height:1.65; color:var(--ink-soft); font-size:1rem; }
+  #intro .rule{
+    background:var(--card);
+    border:1px solid var(--line);
+    padding:18px 20px;
+    margin:20px 0;
+  }
+  #intro .rule h3{margin:0 0 8px; font-size:0.95rem;}
+  button.primary{
+    background:var(--ink);
+    color:var(--paper);
+    border:none;
+    font-family:'Courier New',monospace;
+    text-transform:uppercase;
+    letter-spacing:0.08em;
+    font-size:0.85rem;
+    padding:14px 28px;
+    cursor:pointer;
+    margin-top:10px;
+  }
+  button.primary:hover{ background:var(--accent); }
+  button.primary:disabled{ opacity:0.4; cursor:default; }
+  .qcard{
+    background:var(--card);
+    border:1px solid var(--line);
+    padding:26px 24px 30px;
+  }
+  .matrix{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:4px;
+    max-width:340px;
+    margin:0 auto 26px;
+    border:2px solid var(--ink);
+  }
+  .cell{
+    aspect-ratio:1/1;
+    background:#FAFAF6;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    border:1px solid var(--line);
+  }
+  .cell.blank{
+    background:repeating-linear-gradient(45deg, #EDEAE1, #EDEAE1 6px, #E3DFD2 6px, #E3DFD2 12px);
+  }
+  .cell.blank .qmark{
+    font-family:'Courier New',monospace;
+    font-size:2rem;
+    color:var(--ink-soft);
+  }
+  .cell svg{ width:78%; height:78%; }
+  .options{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:10px;
+    max-width:460px;
+    margin:0 auto;
+  }
+  .opt{
+    background:#FAFAF6;
+    border:2px solid var(--line);
+    aspect-ratio:1/1;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    cursor:pointer;
+    position:relative;
+    transition:border-color .15s, transform .1s;
+  }
+  .opt:hover{ border-color:var(--accent); transform:translateY(-1px); }
+  .opt svg{ width:70%; height:70%; }
+  .opt .letter{
+    position:absolute;
+    top:3px; left:6px;
+    font-family:'Courier New',monospace;
+    font-size:0.65rem;
+    color:var(--ink-soft);
+  }
+  .opt.selected{ border-color:var(--ink); background:#EFEDE4; }
+  .opt.correct{ border-color:var(--correct); background:#E7F1EB; }
+  .opt.incorrect{ border-color:var(--wrong); background:#F5E9E5; }
+  .opt.disabled{ pointer-events:none; }
+  .nav-row{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-top:26px;
+  }
+  .hint{
+    font-family:'Courier New',monospace;
+    font-size:0.72rem;
+    color:var(--ink-soft);
+  }
+  #results{ display:none; }
+  .score-block{
+    text-align:center;
+    padding:40px 20px;
+    border:2px solid var(--ink);
+    background:var(--card);
+    margin-bottom:24px;
+  }
+  .score-number{
+    font-size:4.2rem;
+    font-weight:700;
+    line-height:1;
+    letter-spacing:-0.02em;
+  }
+  .score-label{
+    font-family:'Courier New',monospace;
+    text-transform:uppercase;
+    letter-spacing:0.15em;
+    font-size:0.75rem;
+    color:var(--ink-soft);
+    margin-top:8px;
+  }
+  .score-desc{
+    margin-top:16px;
+    font-size:1rem;
+    color:var(--ink-soft);
+    max-width:440px;
+    margin-left:auto; margin-right:auto;
+  }
+  .breakdown{
+    display:grid;
+    grid-template-columns:repeat(10,1fr);
+    gap:4px;
+    max-width:520px;
+    margin:24px auto;
+  }
+  .breakdown .b{
+    aspect-ratio:1/1;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-family:'Courier New',monospace;
+    font-size:0.7rem;
+    color:#fff;
+  }
+  .breakdown .b.ok{ background:var(--correct); }
+  .breakdown .b.no{ background:var(--wrong); }
+  .disclaimer{
+    font-size:0.8rem;
+    color:var(--ink-soft);
+    border-top:1px solid var(--line);
+    padding-top:14px;
+    margin-top:30px;
+    line-height:1.6;
+  }
+  #screen-test{ display:none; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="masthead">
+    <h1>Abstract Reasoning Test</h1>
+    <div class="tag">__APP_NAME__ &middot; 20 items</div>
+  </div>
+
+  <div id="intro">
+    <p>This test measures <strong>nonverbal abstract reasoning</strong> — the ability to spot patterns in shapes, sizes, rotations, and repetitions, without any language or numbers involved. It works like the matrix-reasoning sections found in tests such as the WAIS or Raven's Progressive Matrices.</p>
+    <div class="rule">
+      <h3>How it works</h3>
+      <p style="margin:0;">Each item shows a 3&times;3 grid of shapes with one cell missing. Figure out the rule that governs the rows and columns, then choose the option that correctly completes the grid. There are 20 items, and they get progressively harder.</p>
+    </div>
+    <div class="rule">
+      <h3>Scoring</h3>
+      <p style="margin:0;">Your raw score (0–20) is converted to an estimated IQ score on a scale centered at 100 with a standard deviation of 15 — the same convention used by most standardized intelligence tests.</p>
+    </div>
+    <div class="rule">
+      <h3>Your details</h3>
+      <input type="text" id="playerName" placeholder="Full name *" style="width:100%; padding:10px; font-family:inherit; font-size:1rem; border:1px solid var(--line); background:#FAFAF6; margin-bottom:8px;">
+      <input type="tel" id="playerPhone" inputmode="numeric" placeholder="10-digit mobile number *" style="width:100%; padding:10px; font-family:inherit; font-size:1rem; border:1px solid var(--line); background:#FAFAF6; margin-bottom:8px;">
+      <input type="email" id="playerEmail" placeholder="Email (optional)" style="width:100%; padding:10px; font-family:inherit; font-size:1rem; border:1px solid var(--line); background:#FAFAF6;">
+      <div id="detailErr" style="color:#B4552F; font-size:.9rem; margin-top:8px; display:none;"></div>
+    </div>
+    <button class="primary" onclick="startTest()">Begin Test →</button>
+    <p class="disclaimer">Note: this is a self-contained estimate built from a single reasoning domain. It is not a clinically validated instrument and shouldn't be treated as a diagnostic IQ score.</p>
+  </div>
+
+  <div id="screen-test">
+    <div class="progress-row">
+      <span id="qcount">Item 1 / 20</span>
+      <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+      <span id="scoreLive">Score: 0</span>
+    </div>
+    <div class="difficulty-band" id="diffBand">LEVEL 1 &middot; SINGLE RULE</div>
+    <div class="qcard">
+      <div class="matrix" id="matrixGrid"></div>
+      <div class="options" id="optionsGrid"></div>
+      <div class="nav-row">
+        <span class="hint">Click the shape that belongs in the missing cell.</span>
+        <button class="primary" id="nextBtn" disabled onclick="nextQuestion()">Next →</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="results">
+    <div class="score-block">
+      <div class="score-number" id="iqNumber">100</div>
+      <div class="score-label">Estimated IQ Score</div>
+      <div class="score-desc" id="iqDesc"></div>
+    </div>
+    <div class="difficulty-band" style="text-align:center;">RAW SCORE: <span id="rawScore"></span> / 20 CORRECT</div>
+    <div class="breakdown" id="breakdown"></div>
+    <div style="text-align:center;">
+      <div id="saveStatus" style="font-size:.95rem; color:var(--ink-soft); margin-top:6px;">Submitting your result…</div>
+    </div>
+  </div>
+</div>
+
+<script>
+const QS = new URLSearchParams(location.search);
+
+function digits10(v) {
+    const d = String(v || "").replace(/\D/g, "");
+    return d.length > 10 ? d.slice(-10) : d;
+}
+
+let playerPhone = "", playerEmail = "";
+
+document.addEventListener("DOMContentLoaded", function() {
+    document.getElementById("playerName").value = QS.get("name") || "";
+    document.getElementById("playerPhone").value = digits10(QS.get("phone"));
+    document.getElementById("playerEmail").value = QS.get("email") || "";
+});
+
+function submitResultsToSheet(payload, tries) {
+    tries = tries || 0;
+    const st = document.getElementById("saveStatus");
+    payload.kind = "iq";
+    payload.phone = playerPhone;
+    payload.email = playerEmail;
+    fetch("/rtest", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify(payload)
+    }).then(function(r) {
+        return r.json();
+    }).then(function(j) {
+        if (!j.ok) throw new Error(j.error || "Save failed");
+        st.textContent = "✅ Your result has been submitted to __APP_NAME__. You can close this page.";
+        st.style.color = "var(--accent)";
+    }).catch(function(e) {
+        if (tries < 4) {
+            st.textContent = "Submitting… (retry " + (tries + 1) + ")";
+            setTimeout(function() {
+                submitResultsToSheet(payload, tries + 1);
+            }, 2500 * (tries + 1));
+        } else {
+            st.innerHTML = "⚠ Could not submit (" + e.message + '). <button class="primary" onclick="submitResultsToSheet(window.__lastPayload)">Try again</button>';
+        }
+    });
+}
+
+function polygonPoints(sides, cx, cy, r, rotationDeg, phaseDeg) {
+    let pts = [];
+    for (let i = 0; i < sides; i++) {
+        const angle = (phaseDeg + rotationDeg + i * 360 / sides) * Math.PI / 180;
+        pts.push([ cx + r * Math.cos(angle), cy + r * Math.sin(angle) ]);
+    }
+    return pts.map(p => p.join(",")).join(" ");
+}
+
+function starPoints(cx, cy, rOuter, rInner, rotationDeg) {
+    let pts = [];
+    for (let i = 0; i < 10; i++) {
+        const r = i % 2 === 0 ? rOuter : rInner;
+        const angle = (-90 + rotationDeg + i * 36) * Math.PI / 180;
+        pts.push([ cx + r * Math.cos(angle), cy + r * Math.sin(angle) ]);
+    }
+    return pts.map(p => p.join(",")).join(" ");
+}
+
+function crossPoints(cx, cy, r, rotationDeg) {
+    const w = r * .38, L = r;
+    const base = [ [ -w, -L ], [ w, -L ], [ w, -w ], [ L, -w ], [ L, w ], [ w, w ], [ w, L ], [ -w, L ], [ -w, w ], [ -L, w ], [ -L, -w ], [ -w, -w ] ];
+    const rad = rotationDeg * Math.PI / 180;
+    return base.map(([x, y]) => {
+        const rx = x * Math.cos(rad) - y * Math.sin(rad);
+        const ry = x * Math.sin(rad) + y * Math.cos(rad);
+        return [ cx + rx, cy + ry ].join(",");
+    }).join(" ");
+}
+
+function shapeMarkup(type, cx, cy, r, rotationDeg, fillColor) {
+    const sw = 2.2, stroke = "#20242F";
+    switch (type) {
+      case "circle":
+        return `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${fillColor}" stroke="${stroke}" stroke-width="${sw}"/>`;
+
+      case "square":
+        return `<polygon points="${polygonPoints(4, cx, cy, r * 1.15, rotationDeg, -45)}" fill="${fillColor}" stroke="${stroke}" stroke-width="${sw}"/>`;
+
+      case "triangle":
+        return `<polygon points="${polygonPoints(3, cx, cy, r * 1.2, rotationDeg, -90)}" fill="${fillColor}" stroke="${stroke}" stroke-width="${sw}"/>`;
+
+      case "pentagon":
+        return `<polygon points="${polygonPoints(5, cx, cy, r * 1.12, rotationDeg, -90)}" fill="${fillColor}" stroke="${stroke}" stroke-width="${sw}"/>`;
+
+      case "hexagon":
+        return `<polygon points="${polygonPoints(6, cx, cy, r * 1.05, rotationDeg, 0)}" fill="${fillColor}" stroke="${stroke}" stroke-width="${sw}"/>`;
+
+      case "star":
+        return `<polygon points="${starPoints(cx, cy, r * 1.2, r * .5, rotationDeg)}" fill="${fillColor}" stroke="${stroke}" stroke-width="${sw}"/>`;
+
+      case "cross":
+        return `<polygon points="${crossPoints(cx, cy, r, rotationDeg)}" fill="${fillColor}" stroke="${stroke}" stroke-width="${sw}"/>`;
+    }
+}
+
+function cellSVG(cfg, viewSize = 100) {
+    const cx = viewSize / 2, cy = viewSize / 2;
+    const n = cfg.count || 1;
+    const r = cfg.r;
+    const spacing = r * 1.7;
+    const totalW = (n - 1) * spacing;
+    const startX = cx - totalW / 2;
+    let inner = "";
+    for (let i = 0; i < n; i++) {
+        inner += shapeMarkup(cfg.shape, startX + i * spacing, cy, r, cfg.rotation, cfg.fill);
+    }
+    return `<svg viewBox="0 0 ${viewSize} ${viewSize}" xmlns="http://www.w3.org/2000/svg">${inner}</svg>`;
+}
+
+const SHAPES = [ "circle", "square", "triangle", "pentagon", "hexagon", "star", "cross" ];
+
+const SIZES = [ 13, 19, 26 ];
+
+const ROTATIONS = [ 0, 120, 240 ];
+
+const FILLS = [ "#FFFFFF", "#9AA0AC", "#2A2E3A" ];
+
+const COUNTS = [ 1, 2, 3 ];
+
+function ruleIndex(ruleType, r, c) {
+    switch (ruleType) {
+      case "row":
+        return r;
+
+      case "col":
+        return c;
+
+      case "diag":
+        return (r + c) % 3;
+
+      case "diag2":
+        return (r + 2 * c) % 3;
+
+      case "const":
+        return 0;
+
+      default:
+        return 0;
+    }
+}
+
+function buildQuestion(spec) {
+    const grid = [];
+    for (let r = 0; r < 3; r++) {
+        const row = [];
+        for (let c = 0; c < 3; c++) {
+            row.push(makeCell(spec, r, c));
+        }
+        grid.push(row);
+    }
+    const correct = makeCell(spec, 2, 2);
+    const activeKeys = Object.keys(spec.active).filter(k => spec.active[k]);
+    const pool = [];
+    const seen = new Set([ JSON.stringify(correct) ]);
+    function tryAdd(cfgIdx) {
+        const cfg = cellFromIdx(cfgIdx);
+        const key = JSON.stringify(cfg);
+        if (!seen.has(key)) {
+            seen.add(key);
+            pool.push(cfg);
+        }
+    }
+    const correctIdx = idxFromSpec(spec, 2, 2);
+    activeKeys.forEach(key => {
+        for (let v = 0; v < 3; v++) {
+            if (v === correctIdx[key]) continue;
+            const newIdx = Object.assign({}, correctIdx, {
+                [key]: v
+            });
+            tryAdd(newIdx);
+        }
+    });
+    const allKeys = [ "shape", "size", "rotation", "fill", "count" ];
+    allKeys.forEach(key => {
+        if (pool.length >= 8) return;
+        for (let v = 0; v < 3; v++) {
+            if (v === correctIdx[key]) continue;
+            const newIdx = Object.assign({}, correctIdx, {
+                [key]: v
+            });
+            tryAdd(newIdx);
+        }
+    });
+    if (pool.length < 5) {
+        for (let i = 0; i < allKeys.length && pool.length < 8; i++) {
+            for (let j = i + 1; j < allKeys.length && pool.length < 8; j++) {
+                const newIdx = Object.assign({}, correctIdx);
+                newIdx[allKeys[i]] = (correctIdx[allKeys[i]] + 1) % 3;
+                newIdx[allKeys[j]] = (correctIdx[allKeys[j]] + 1) % 3;
+                tryAdd(newIdx);
+            }
+        }
+    }
+    shuffle(pool);
+    const distractors = pool.slice(0, 5);
+    const options = shuffle([ correct, ...distractors ]);
+    const correctOptionIndex = options.findIndex(o => JSON.stringify(o) === JSON.stringify(correct));
+    return {
+        grid: grid,
+        options: options,
+        correctOptionIndex: correctOptionIndex
+    };
+}
+
+function idxFromSpec(spec, r, c) {
+    const idx = {};
+    [ "shape", "size", "rotation", "fill", "count" ].forEach(key => {
+        if (spec.active[key]) {
+            idx[key] = ruleIndex(spec.active[key], r, c);
+        } else {
+            idx[key] = spec.base[key];
+        }
+    });
+    return idx;
+}
+
+function makeCell(spec, r, c) {
+    const idx = idxFromSpec(spec, r, c);
+    return cellFromIdx(idx);
+}
+
+function shuffle(arr) {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [ a[j], a[i] ];
+    }
+    return a;
+}
+
+let CURRENT_SHAPE_WINDOW = SHAPES.slice(0, 3);
+
+function cellFromIdx(idx) {
+    const shapesArr = CURRENT_SHAPE_WINDOW;
+    return {
+        shape: shapesArr[idx.shape % shapesArr.length],
+        r: SIZES[idx.size],
+        rotation: ROTATIONS[idx.rotation],
+        fill: FILLS[idx.fill],
+        count: COUNTS[idx.count]
+    };
+}
+
+const QUESTIONS = [ {
+    shapes: [ "circle" ],
+    active: {
+        shape: null,
+        size: "col",
+        rotation: null,
+        fill: null,
+        count: null
+    },
+    base: {
+        shape: 0,
+        size: 0,
+        rotation: 0,
+        fill: 0,
+        count: 0
+    }
+}, {
+    shapes: [ "circle", "square", "triangle" ],
+    active: {
+        shape: "row",
+        size: null,
+        rotation: null,
+        fill: null,
+        count: null
+    },
+    base: {
+        shape: 0,
+        size: 1,
+        rotation: 0,
+        fill: 0,
+        count: 0
+    }
+}, {
+    shapes: [ "square" ],
+    active: {
+        shape: null,
+        size: null,
+        rotation: null,
+        fill: "col",
+        count: null
+    },
+    base: {
+        shape: 0,
+        size: 1,
+        rotation: 0,
+        fill: 0,
+        count: 0
+    }
+}, {
+    shapes: [ "triangle" ],
+    active: {
+        shape: null,
+        size: null,
+        rotation: null,
+        fill: null,
+        count: "row"
+    },
+    base: {
+        shape: 0,
+        size: 0,
+        rotation: 0,
+        fill: 0,
+        count: 0
+    }
+}, {
+    shapes: [ "pentagon" ],
+    active: {
+        shape: null,
+        size: null,
+        rotation: "col",
+        fill: null,
+        count: null
+    },
+    base: {
+        shape: 0,
+        size: 1,
+        rotation: 0,
+        fill: 0,
+        count: 0
+    }
+}, {
+    shapes: [ "circle", "square", "triangle" ],
+    active: {
+        shape: "diag",
+        size: null,
+        rotation: null,
+        fill: null,
+        count: null
+    },
+    base: {
+        shape: 0,
+        size: 1,
+        rotation: 0,
+        fill: 0,
+        count: 0
+    }
+}, {
+    shapes: [ "hexagon" ],
+    active: {
+        shape: null,
+        size: "diag",
+        rotation: null,
+        fill: null,
+        count: null
+    },
+    base: {
+        shape: 0,
+        size: 0,
+        rotation: 0,
+        fill: 0,
+        count: 0
+    }
+}, {
+    shapes: [ "star" ],
+    active: {
+        shape: null,
+        size: null,
+        rotation: null,
+        fill: "diag",
+        count: null
+    },
+    base: {
+        shape: 0,
+        size: 1,
+        rotation: 0,
+        fill: 0,
+        count: 0
+    }
+}, {
+    shapes: [ "circle", "square", "triangle" ],
+    active: {
+        shape: "col",
+        size: "row",
+        rotation: null,
+        fill: null,
+        count: null
+    },
+    base: {
+        shape: 0,
+        size: 1,
+        rotation: 0,
+        fill: 0,
+        count: 0
+    }
+}, {
+    shapes: [ "cross", "pentagon", "hexagon" ],
+    active: {
+        shape: "row",
+        size: null,
+        rotation: "col",
+        fill: null,
+        count: null
+    },
+    base: {
+        shape: 0,
+        size: 1,
+        rotation: 0,
+        fill: 0,
+        count: 0
+    }
+}, {
+    shapes: [ "circle", "triangle", "star" ],
+    active: {
+        shape: "diag",
+        size: null,
+        rotation: null,
+        fill: "col",
+        count: null
+    },
+    base: {
+        shape: 0,
+        size: 1,
+        rotation: 0,
+        fill: 0,
+        count: 0
+    }
+}, {
+    shapes: [ "square" ],
+    active: {
+        shape: null,
+        size: "diag",
+        rotation: null,
+        fill: "row",
+        count: null
+    },
+    base: {
+        shape: 0,
+        size: 0,
+        rotation: 0,
+        fill: 0,
+        count: 0
+    }
+}, {
+    shapes: [ "circle", "square", "triangle" ],
+    active: {
+        shape: "diag",
+        size: "col",
+        rotation: null,
+        fill: "row",
+        count: null
+    },
+    base: {
+        shape: 0,
+        size: 1,
+        rotation: 0,
+        fill: 0,
+        count: 0
+    }
+}, {
+    shapes: [ "pentagon", "hexagon", "star" ],
+    active: {
+        shape: "col",
+        size: null,
+        rotation: "diag",
+        fill: null,
+        count: "row"
+    },
+    base: {
+        shape: 0,
+        size: 1,
+        rotation: 0,
+        fill: 0,
+        count: 0
+    }
+}, {
+    shapes: [ "circle", "cross", "triangle" ],
+    active: {
+        shape: "diag",
+        size: "diag2",
+        rotation: null,
+        fill: "col",
+        count: null
+    },
+    base: {
+        shape: 0,
+        size: 1,
+        rotation: 0,
+        fill: 0,
+        count: 0
+    }
+}, {
+    shapes: [ "square", "star", "hexagon" ],
+    active: {
+        shape: "row",
+        size: null,
+        rotation: "diag",
+        fill: "diag2",
+        count: null
+    },
+    base: {
+        shape: 0,
+        size: 1,
+        rotation: 0,
+        fill: 0,
+        count: 0
+    }
+}, {
+    shapes: [ "circle", "square", "triangle" ],
+    active: {
+        shape: "diag",
+        size: "col",
+        rotation: "row",
+        fill: "diag2",
+        count: null
+    },
+    base: {
+        shape: 0,
+        size: 1,
+        rotation: 0,
+        fill: 0,
+        count: 0
+    }
+}, {
+    shapes: [ "pentagon", "star", "cross" ],
+    active: {
+        shape: "diag2",
+        size: "diag",
+        rotation: "col",
+        fill: null,
+        count: "row"
+    },
+    base: {
+        shape: 0,
+        size: 1,
+        rotation: 0,
+        fill: 0,
+        count: 0
+    }
+}, {
+    shapes: [ "circle", "hexagon", "triangle" ],
+    active: {
+        shape: "diag",
+        size: "diag2",
+        rotation: null,
+        fill: "row",
+        count: "col"
+    },
+    base: {
+        shape: 0,
+        size: 1,
+        rotation: 0,
+        fill: 0,
+        count: 0
+    }
+}, {
+    shapes: [ "square", "star", "pentagon" ],
+    active: {
+        shape: "diag2",
+        size: "row",
+        rotation: "diag",
+        fill: "col",
+        count: null
+    },
+    base: {
+        shape: 0,
+        size: 1,
+        rotation: 0,
+        fill: 0,
+        count: 0
+    }
+} ];
+
+const IQ_TABLE = [ 55, 62, 68, 73, 78, 82, 86, 90, 94, 98, 101, 104, 108, 111, 115, 119, 123, 128, 133, 139, 146 ];
+
+function rawToIQ(raw) {
+    return IQ_TABLE[Math.max(0, Math.min(20, raw))];
+}
+
+function iqDescription(iq) {
+    if (iq < 70) return "Scores in this range suggest this particular puzzle format was a significant challenge — pattern-based reasoning is just one narrow slice of cognition.";
+    if (iq < 85) return "A below-average result on this nonverbal task. Everyone has different cognitive strengths — this measures one narrow skill.";
+    if (iq < 100) return "A low-average result — you caught the simpler patterns and started to struggle as the rules stacked up.";
+    if (iq < 115) return "An average-to-solid result — right around where most people land on visual pattern matrices.";
+    if (iq < 130) return "A strong result — you tracked multiple simultaneous rules (shape, size, rotation, fill) through the harder items.";
+    return "An exceptional result on this format — you correctly disentangled several overlapping rules even in the hardest combinatorial items.";
+}
+
+let currentIndex = 0;
+
+let score = 0;
+
+let answered = false;
+
+let results = [];
+
+let playerName = "Anonymous";
+
+function startTest() {
+    const nameInput = document.getElementById("playerName"), err = document.getElementById("detailErr");
+    const ph = digits10(document.getElementById("playerPhone").value);
+    if (!nameInput.value.trim()) {
+        err.textContent = "Please enter your full name.";
+        err.style.display = "block";
+        return;
+    }
+    if (ph.length !== 10) {
+        err.textContent = "Please enter your 10-digit mobile number.";
+        err.style.display = "block";
+        return;
+    }
+    playerName = nameInput.value.trim();
+    playerPhone = ph;
+    playerEmail = document.getElementById("playerEmail").value.trim();
+    document.getElementById("intro").style.display = "none";
+    document.getElementById("screen-test").style.display = "block";
+    loadQuestion(0);
+}
+
+function difficultyLabel(i) {
+    if (i < 5) return "LEVEL 1 · SINGLE RULE";
+    if (i < 8) return "LEVEL 2 · SINGLE RULE, 2D PATTERN";
+    if (i < 12) return "LEVEL 3 · TWO COMBINED RULES";
+    if (i < 16) return "LEVEL 4 · THREE COMBINED RULES";
+    return "LEVEL 5 · FOUR COMBINED RULES";
+}
+
+let activeQuestionData = null;
+
+function loadQuestion(i) {
+    answered = false;
+    document.getElementById("nextBtn").disabled = true;
+    document.getElementById("qcount").textContent = `Item ${i + 1} / 20`;
+    document.getElementById("scoreLive").textContent = `Score: ${score}`;
+    document.getElementById("progressFill").style.width = `${i / 20 * 100}%`;
+    document.getElementById("diffBand").textContent = difficultyLabel(i);
+    const spec = QUESTIONS[i];
+    CURRENT_SHAPE_WINDOW = spec.shapes.length >= 3 ? spec.shapes : [ spec.shapes[0], spec.shapes[0], spec.shapes[0] ];
+    const q = buildQuestion(spec);
+    activeQuestionData = q;
+    const matrixEl = document.getElementById("matrixGrid");
+    matrixEl.innerHTML = "";
+    for (let r = 0; r < 3; r++) {
+        for (let c = 0; c < 3; c++) {
+            const div = document.createElement("div");
+            if (r === 2 && c === 2) {
+                div.className = "cell blank";
+                div.innerHTML = '<span class="qmark">?</span>';
+            } else {
+                div.className = "cell";
+                div.innerHTML = cellSVG(q.grid[r][c]);
+            }
+            matrixEl.appendChild(div);
+        }
+    }
+    const optEl = document.getElementById("optionsGrid");
+    optEl.innerHTML = "";
+    const letters = [ "A", "B", "C", "D", "E", "F" ];
+    q.options.forEach((opt, idx) => {
+        const div = document.createElement("div");
+        div.className = "opt";
+        div.innerHTML = `<span class="letter">${letters[idx]}</span>${cellSVG(opt)}`;
+        div.onclick = () => selectOption(idx);
+        optEl.appendChild(div);
+    });
+}
+
+function selectOption(idx) {
+    if (answered) return;
+    answered = true;
+    const opts = document.querySelectorAll(".opt");
+    const correctIdx = activeQuestionData.correctOptionIndex;
+    const isCorrect = idx === correctIdx;
+    if (isCorrect) score++;
+    results.push(isCorrect);
+    opts.forEach((el, i) => {
+        el.classList.add("disabled");
+        if (i === idx) el.classList.add("selected");
+    });
+    document.getElementById("scoreLive").textContent = `Answered: ${results.length}`;
+    document.getElementById("nextBtn").disabled = false;
+}
+
+function nextQuestion() {
+    currentIndex++;
+    if (currentIndex >= QUESTIONS.length) {
+        showResults();
+    } else {
+        loadQuestion(currentIndex);
+    }
+}
+
+function showResults() {
+    document.getElementById("screen-test").style.display = "none";
+    document.getElementById("results").style.display = "block";
+    document.getElementById("progressFill").style.width = "100%";
+    const iq = rawToIQ(score);
+    document.getElementById("iqNumber").textContent = iq;
+    document.getElementById("iqDesc").textContent = iqDescription(iq);
+    document.getElementById("rawScore").textContent = score;
+    const breakdown = document.getElementById("breakdown");
+    breakdown.innerHTML = "";
+    results.forEach((ok, i) => {
+        const div = document.createElement("div");
+        div.className = "b " + (ok ? "ok" : "no");
+        div.textContent = i + 1;
+        breakdown.appendChild(div);
+    });
+    submitResultsToSheet(window.__lastPayload = {
+        name: playerName,
+        rawScore: score,
+        iq: iq,
+        answers: results.map(ok => ok ? 1 : 0),
+        submittedAt: (new Date).toISOString()
+    });
+}
+</script>
+</body>
+</html>

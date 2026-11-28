@@ -1,0 +1,12 @@
+# Template — setup.sh rewrites this file with the real names and ids. Do not edit by hand.
+name = "PROJECT_NAME"
+compatibility_date = "2026-07-16"
+pages_build_output_dir = "build/site"
+
+[vars]
+APP_NAME = "APP_NAME"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "DATABASE_NAME"
+database_id = "DATABASE_ID"
