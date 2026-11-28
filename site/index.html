@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>__APP_NAME__</title>
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/icons/apple-180.png">
+<meta name="theme-color" content="#1f2937">
+<style>
+:root{--bg:#F4F2EC;--card:#fff;--ink:#1f2937;--mut:#6b7280;--line:#e5e2da;--acc:#1d4ed8;--accl:#e8eefc;--ok:#15803d;--okl:#e7f6ec;--bad:#b91c1c;--badl:#fdecec;--warn:#b45309;--warnl:#fdf3e2;--r:12px}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+header{position:sticky;top:0;z-index:5;background:var(--ink);color:#fff;padding:10px 14px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header h1{font-size:17px;margin:0;font-weight:650;flex:1;min-width:120px}
+header .who{font-size:13px;opacity:.8}
+header button{background:transparent;border:1px solid #ffffff55;color:#fff;border-radius:8px;padding:5px 10px;cursor:pointer}
+nav{display:flex;gap:6px;padding:10px 14px 0;overflow-x:auto;max-width:1200px;margin:0 auto}
+nav button{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:7px 14px;cursor:pointer;white-space:nowrap}
+nav button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+nav .n{display:inline-block;min-width:20px;padding:0 6px;margin-left:6px;border-radius:999px;background:var(--bad);color:#fff;font-size:12px;text-align:center}
+main{max-width:1200px;margin:0 auto;padding:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px;margin-bottom:12px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.grow{flex:1}
+.mut{color:var(--mut)}
+.small{font-size:13px}
+h2{font-size:18px;margin:4px 0 12px}
+h3{font-size:15px;margin:0 0 8px}
+input,select,textarea{border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:#fff;width:100%}
+textarea{min-height:70px;resize:vertical}
+label{display:block;font-size:13px;color:var(--mut);margin:10px 0 4px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:4px 14px}
+.btn{border:0;border-radius:8px;padding:9px 16px;cursor:pointer;background:var(--acc);color:#fff;font-weight:600}
+.btn.sec{background:var(--accl);color:var(--acc)}
+.btn.ok{background:var(--ok)}
+.btn.bad{background:var(--bad)}
+.btn.ghost{background:transparent;color:var(--acc);padding:6px 8px}
+.btn:disabled{opacity:.5;cursor:default}
+.badge{display:inline-block;padding:1px 9px;border-radius:999px;font-size:12px;font-weight:600;background:#eee;color:#444;white-space:nowrap}
+.b-open{background:var(--accl);color:var(--acc)}.b-won{background:var(--okl);color:var(--ok)}.b-lost{background:var(--badl);color:var(--bad)}.b-cancelled{background:#eee;color:#555}
+.late{color:var(--bad);font-weight:600}.ontime{color:var(--ok)}.due{color:var(--warn);font-weight:600}
+.task{display:flex;gap:12px;align-items:flex-start;border:1px solid var(--line);border-left:5px solid var(--acc);border-radius:10px;padding:10px 12px;margin-bottom:8px;background:#fff}
+.task.l{border-left-color:var(--bad)}.task.d{border-left-color:var(--warn)}
+.task .t{font-weight:650}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;color:var(--mut);font-weight:600;text-transform:uppercase;letter-spacing:.03em}
+tr.click{cursor:pointer}tr.click:hover{background:#faf9f5}
+.tl{border-left:2px solid var(--line);margin-left:8px;padding-left:16px}
+.tl .s{position:relative;padding:4px 0 12px}
+.tl .s:before{content:"";position:absolute;left:-23px;top:8px;width:12px;height:12px;border-radius:50%;background:#d1d5db;border:2px solid #fff}
+.tl .s.done:before{background:var(--ok)}.tl .s.cur:before{background:var(--acc)}.tl .s.skip:before{background:#9ca3af}.tl .s.can:before{background:var(--bad)}
+.stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px}
+.stat b{display:block;font-size:24px}
+.modal{position:fixed;inset:0;background:#0007;display:flex;align-items:flex-start;justify-content:center;padding:4vh 10px;z-index:20;overflow:auto}
+.modal .box{background:var(--card);border-radius:14px;max-width:720px;width:100%;padding:18px;box-shadow:0 10px 40px #0004}
+.toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:10px;z-index:30;max-width:90vw}
+.toast.err{background:var(--bad)}
+.login{max-width:360px;margin:12vh auto;padding:0 14px}
+.empty{padding:30px;text-align:center;color:var(--mut)}
+a{color:var(--acc)}
+.chk{display:flex;gap:8px;align-items:center;margin:6px 0}
+.chk input{width:auto}
+.seg{display:flex;gap:6px;flex-wrap:wrap}.seg label{margin:0;border:1px solid var(--line);border-radius:8px;padding:8px 12px;cursor:pointer;color:var(--ink)}
+.seg input{display:none}.seg input:checked+span{font-weight:700;color:var(--acc)}
+.seg label:has(input:checked){border-color:var(--acc);background:var(--accl)}
+@media (max-width:640px){.hide-s{display:none}th,td{padding:7px 5px}}
+</style>
+</head>
+<body>
+<div id="app"><div class="empty">Loading…</div></div>
+<script src="/app.js"></script>
+</body>
+</html>
