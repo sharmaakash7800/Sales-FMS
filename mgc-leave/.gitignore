@@ -1,0 +1,10 @@
+# Never commit keys, passwords or exported data
+private/
+*.env
+settings.env
+.tools/
+build/
+node_modules/
+.wrangler/
+*.tmp
+*.zip

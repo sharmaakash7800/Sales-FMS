@@ -1,0 +1,4 @@
+# Template — setup.sh rewrites this file.
+name = "PROJECT_NAME"
+compatibility_date = "2026-07-16"
+pages_build_output_dir = "build/site"

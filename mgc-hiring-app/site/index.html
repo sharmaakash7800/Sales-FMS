@@ -1,0 +1,3299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>__APP_NAME__ — Recruiter FMS</title>
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#1f2937">
+<link rel="apple-touch-icon" href="/icons/apple-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="__APP_NAME__">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#14213D; --paper:#F7F6F2; --card:#FFFFFF; --line:#E3E0D8;
+    --marigold:#E8A013; --green:#2E7D5B; --red:#C4453C; --slate:#5C6672; --blue:#3A6EA5; --wa:#25D366;
+    --mono:'IBM Plex Mono',ui-monospace,Consolas,monospace; --sans:'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  }
+  *{box-sizing:border-box;margin:0}
+  body{font-family:var(--sans);background:var(--paper);color:var(--ink);font-size:14px}
+  a{color:inherit}
+  .app{display:grid;grid-template-columns:210px 1fr;min-height:100vh}
+  nav{background:var(--ink);color:#EDEBE4;padding:16px 0;position:sticky;top:0;height:100vh;overflow:auto}
+  .brand{padding:0 16px 14px;border-bottom:1px solid rgba(255,255,255,.12);margin-bottom:8px}
+  .brand b{font-size:15px;letter-spacing:.4px}
+  .brand span{display:block;font-size:11px;color:var(--marigold);font-family:var(--mono);margin-top:2px}
+  .nav-group{font-size:10px;letter-spacing:1.2px;text-transform:uppercase;color:#8A93A8;padding:12px 16px 4px}
+  .nav-item{display:flex;justify-content:space-between;align-items:center;padding:7px 16px;cursor:pointer;border-left:3px solid transparent;color:#D7DBE4}
+  .nav-item:hover{background:rgba(255,255,255,.06)}
+  .nav-item.on{border-left-color:var(--marigold);background:rgba(232,160,19,.12);color:#fff;font-weight:600}
+  .nav-item.act{color:var(--marigold);font-weight:600}
+  .nav-item .cnt{font-family:var(--mono);font-size:11px;background:rgba(255,255,255,.12);border-radius:9px;padding:0 7px}
+  .nav-item .cnt.hot{background:var(--marigold);color:var(--ink);font-weight:700}
+  main{padding:20px 26px 60px;max-width:1500px;min-width:0}
+  td.mono{white-space:nowrap}
+  .topbar{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:18px;gap:10px;flex-wrap:wrap}
+  .topbar h1{font-size:20px;font-weight:700}
+  .who{font-family:var(--mono);font-size:12px;color:var(--slate)}
+  .who b{color:var(--ink)}
+  .rail{display:flex;align-items:stretch;margin:6px 0 22px;overflow-x:auto}
+  .rail .stop{background:var(--card);border:1px solid var(--line);padding:10px 14px;min-width:120px;position:relative;cursor:pointer}
+  .rail .stop+.stop{margin-left:26px}
+  .rail .stop+.stop::before{content:'';position:absolute;left:-26px;top:50%;width:26px;height:2px;background:var(--line)}
+  .rail .stop:first-child{border-left:4px solid var(--marigold)}
+  .rail .stop .n{font-family:var(--mono);font-size:22px;font-weight:500}
+  .rail .stop .l{font-size:11px;color:var(--slate);text-transform:uppercase;letter-spacing:.6px;white-space:nowrap}
+  .rail .stop .pc{font-size:10.5px;color:var(--slate);font-family:var(--mono);margin-top:2px}
+  .rail .stop.sel{outline:2px solid var(--marigold);background:#FFFBF1}
+  .rail.tight .stop+.stop{margin-left:12px}
+  .rail.tight .stop+.stop::before{left:-12px;width:12px}
+  .qgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:0 0 18px}
+  .qt{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--blue);padding:12px 16px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:10px}
+  .qt:hover{background:#FDFCF8;border-color:var(--blue)}
+  .qt.hot{border-left-color:var(--marigold);background:#FFFBF1}
+  .qt .t{font-size:11px;letter-spacing:.8px;text-transform:uppercase;color:var(--slate)}
+  .qt .w{font-size:15px;font-weight:700;margin-top:2px}
+  .qt .s{font-size:11.5px;color:var(--slate);margin-top:3px}
+  .qt .n{font-family:var(--mono);font-size:30px;font-weight:500;line-height:1}
+  .qt .go{font-size:11px;font-weight:600;color:var(--blue);margin-top:4px;text-align:right}
+  .card{background:var(--card);border:1px solid var(--line);margin-bottom:16px}
+  .card h2{font-size:12px;letter-spacing:1px;text-transform:uppercase;padding:10px 14px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:8px}
+  table{width:100%;border-collapse:collapse}
+  th{font-size:10.5px;letter-spacing:.8px;text-transform:uppercase;color:var(--slate);text-align:left;padding:8px 12px;border-bottom:1px solid var(--line);background:#FBFAF7;white-space:nowrap}
+  td{padding:8px 12px;border-bottom:1px solid #F0EEE7;vertical-align:top}
+  tr:hover td{background:#FDFCF8}
+  tr.late td{background:#FDF3F2}
+  .mono{font-family:var(--mono);font-size:12.5px}
+  .sub2{font-size:11px;color:var(--slate)}
+  .chip{display:inline-block;font-family:var(--mono);font-size:11px;padding:2px 8px;border-radius:2px;border:1px solid;white-space:nowrap}
+  .chip.overdue{color:var(--red);border-color:var(--red);background:#FBEFEE}
+  .chip.today{color:#8A6206;border-color:var(--marigold);background:#FCF3DF}
+  .chip.up{color:var(--slate);border-color:var(--line);background:#F4F3EE}
+  .chip.ok{color:var(--green);border-color:var(--green);background:#EDF5F1}
+  .chip.bad{color:var(--red);border-color:var(--red);background:#FBEFEE}
+  .chip.blue{color:var(--blue);border-color:var(--blue);background:#EDF3FA}
+  .chip.new{color:#fff;background:#B00020;border-color:#B00020;font-weight:700}
+  .chip.score{color:#fff;background:var(--blue);border-color:var(--blue);font-weight:600}
+  .newbadge{display:inline-block;background:#B00020;color:#fff;font-weight:700;font-size:9.5px;letter-spacing:.5px;padding:2px 6px;border-radius:3px;vertical-align:middle;margin-left:6px}
+  .empty{padding:26px;text-align:center;color:var(--slate)}
+  .btn{font-family:var(--sans);font-size:13px;font-weight:600;border:1px solid var(--ink);background:var(--ink);color:#fff;padding:7px 14px;cursor:pointer}
+  .btn:hover{background:#1D2E52}
+  .btn.ghost{background:transparent;color:var(--ink)}
+  .btn.gold{background:var(--marigold);border-color:var(--marigold);color:var(--ink)}
+  .btn.green{background:var(--green);border-color:var(--green);color:#fff}
+  .btn.green:hover{background:#25664A}
+  .btn.red{background:var(--red);border-color:var(--red);color:#fff}
+  .btn.red:hover{background:#A8372F}
+  .btn.wa{background:var(--wa);border-color:var(--wa);color:#073B1C}
+  .btn.wa:hover{background:#1EBE59}
+  .btn.danger{background:var(--red);border-color:var(--red)}
+  .btn.sm{font-size:11.5px;padding:4px 9px;font-weight:500}
+  .btn:disabled{opacity:.5;cursor:not-allowed}
+  .waicon{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;background:var(--wa);color:#fff;cursor:pointer;border:0;vertical-align:middle;position:relative}
+  .waicon svg{width:15px;height:15px;fill:#fff}
+  .waicon.sent{background:#9AD9B0}
+  .waicon .tick{position:absolute;right:-3px;bottom:-3px;background:var(--green);color:#fff;border-radius:50%;width:12px;height:12px;font-size:8px;line-height:12px;text-align:center}
+  .actbar{margin-top:12px;padding:10px 12px;border:1px solid #BFE8CC;background:#F1FBF4}
+  .actbar .lbl{font-size:11px;letter-spacing:.8px;text-transform:uppercase;color:var(--green);font-weight:600;margin-bottom:6px}
+  .actrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:5px 0;border-top:1px dashed #CDEBD6}
+  .actrow:first-of-type{border-top:0}
+  .actrow .btn{min-width:250px;text-align:left}
+  .actbar .num{display:inline-block;width:18px;height:18px;line-height:18px;text-align:center;border-radius:50%;background:#073B1C;color:#fff;font-size:10px;margin-right:6px}
+  .stsel{width:auto;min-width:150px;font-size:12.5px;padding:5px 8px}
+  .stsel:disabled{background:#F4F3EE;color:#A9A59A;cursor:not-allowed}
+  .stsel.live{border-color:var(--green);outline:2px solid rgba(46,125,91,.25)}
+  .notebox{min-width:190px;font-size:12.5px;padding:5px 8px}
+  .nm{font-weight:700;cursor:pointer;border-bottom:1px dotted var(--ink);text-decoration:none}
+  .nm:hover{color:var(--blue);border-bottom-color:var(--blue)}
+  .kv{display:grid;grid-template-columns:1fr 1fr;gap:4px 16px;margin-top:10px;font-size:12.5px}
+  .kv b{font-weight:600}
+  .stepbox{margin-top:14px;padding:10px 12px 12px;border:1px solid var(--line);background:#FBFAF7}
+  .sec{border:1px solid var(--line);margin-top:12px;background:#fff}
+  .sec h4{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 12px;background:#FBFAF7;font-size:13px;border-bottom:1px solid var(--line)}
+  .sec h4 .num{display:inline-block;width:20px;height:20px;line-height:20px;text-align:center;border-radius:50%;background:var(--ink);color:#fff;font-size:11px;margin-right:6px}
+  .sec.done h4 .num{background:var(--green)}
+  .sec.locked{opacity:.55}
+  .sec.focus{outline:2px solid var(--marigold)}
+  .sec .in{padding:2px 12px 12px}
+  .sec .row-act{display:flex;justify-content:flex-end;gap:8px;margin-top:10px}
+  .hint{font-size:11px;color:var(--slate);margin-top:3px;font-family:var(--mono)}
+  .joinq{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+  .joinq label{margin:0;display:flex;align-items:center;gap:6px;border:1px solid var(--line);padding:8px 12px;cursor:pointer;text-transform:none;letter-spacing:0;font-size:13px;color:var(--ink)}
+  .joinq input{width:auto}
+  label{display:block;font-size:11px;letter-spacing:.6px;text-transform:uppercase;color:var(--slate);margin:12px 0 4px}
+  input,select,textarea{width:100%;font-family:var(--sans);font-size:14px;padding:8px 10px;border:1px solid var(--line);background:#fff;color:var(--ink)}
+  input:focus,select:focus,textarea:focus{outline:2px solid var(--marigold);outline-offset:0}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}
+  .grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:0 12px}
+  .veil{position:fixed;inset:0;background:rgba(20,33,61,.45);display:none;align-items:flex-start;justify-content:center;padding:6vh 16px;z-index:50}
+  .veil.open{display:flex}
+  .modal{background:#fff;width:100%;max-width:560px;border-top:4px solid var(--marigold);padding:18px 20px 20px;max-height:85vh;overflow:auto}
+  .modal.wide{max-width:800px}
+  .modal h3{font-size:16px;margin-bottom:2px}
+  .modal .sub{font-family:var(--mono);font-size:12px;color:var(--slate)}
+  .modal .actions{display:flex;gap:10px;justify-content:flex-end;margin-top:18px}
+  .toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;font-size:13px;display:none;z-index:120}
+  .err{color:var(--red);font-size:12.5px;margin-top:10px;display:none;white-space:pre-wrap}
+  .loading{padding:40px;text-align:center;color:var(--slate);font-family:var(--mono);font-size:12px}
+  .searchbar{margin:0 0 12px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  .searchbar input{max-width:340px;font-family:var(--mono)}
+  .searchbar select{max-width:200px}
+  .searchbar .chk{display:flex;align-items:center;gap:6px;margin:0;text-transform:none;letter-spacing:0;font-size:12.5px;color:var(--ink);cursor:pointer;white-space:nowrap}
+  .searchbar .chk input{width:auto}
+  .hscroll{overflow-x:auto}
+  .hscroll>table{min-width:1080px}
+  .ph{font-family:var(--mono);font-size:12.5px;cursor:pointer;border-bottom:1px dashed var(--slate)}
+  .wa{color:var(--green);text-decoration:none;font-family:var(--mono);font-size:12.5px}
+  .rb{display:inline-block;font-family:var(--mono);font-size:10px;padding:1px 5px;margin-right:2px;border:1px solid var(--line);color:#B4B0A5;border-radius:2px}
+  .rb.done{color:#fff;background:var(--green);border-color:var(--green)}
+  .rb.sch{color:#8A6206;background:#FCF3DF;border-color:var(--marigold)}
+  .rb.miss{color:#fff;background:var(--red);border-color:var(--red)}
+  .rmk{display:inline-block;max-width:210px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;vertical-align:bottom;font-size:12.5px}
+  .funnel .row{display:grid;grid-template-columns:140px 1fr 50px;align-items:center;gap:10px;padding:6px 14px;cursor:pointer}
+  .funnel .row:hover{background:#FDFCF8}
+  .funnel .bar{height:16px;background:var(--marigold);min-width:2px}
+  .funnel .bar.g{background:var(--green)}
+  .demoband{position:sticky;top:0;z-index:40;background:var(--marigold);color:var(--ink);font-size:12.5px;font-weight:600;padding:6px 14px;display:none;justify-content:space-between;align-items:center}
+  .demoband button{border:1px solid var(--ink);background:transparent;font-size:11px;padding:2px 8px;cursor:pointer;font-weight:600}
+  .login-veil{position:fixed;inset:0;background:var(--ink);display:flex;align-items:center;justify-content:center;z-index:100;padding:16px}
+  .login-box{background:#fff;width:100%;max-width:380px;padding:26px 26px 24px;border-top:4px solid var(--marigold)}
+  .login-box .brandline{font-family:var(--mono);font-size:11px;color:var(--marigold);letter-spacing:1px}
+  .login-box h3{font-size:18px;margin:2px 0 4px}
+  .preview-btn{width:100%;margin-top:14px;background:#FCF3DF;border:1px dashed var(--marigold);color:#8A6206;font-weight:600;padding:9px;cursor:pointer;font-family:var(--sans);font-size:13px}
+  .note{font-size:12px;color:var(--slate);margin-top:6px}
+  @media (max-width:820px){
+    .app{grid-template-columns:1fr}
+    nav{position:static;height:auto;display:flex;flex-wrap:wrap;padding:8px}
+    .brand{border:none;width:100%}
+    .nav-group{display:none}
+    .nav-item{border-left:none;border-bottom:3px solid transparent}
+    .nav-item.on{border-bottom-color:var(--marigold)}
+    main{padding:14px}
+    .grid2,.grid3,.kv,.qgrid{grid-template-columns:1fr}
+    .funnel .row{grid-template-columns:110px 1fr 40px}
+    .actrow .btn{min-width:0;width:100%}
+  }
+</style>
+</head>
+<body>
+<div class="demoband" id="demoband"><span>🔧 Preview mode — sample data, not connected to the sheet. Saves are disabled.</span><button onclick="location.reload()">Exit preview</button></div>
+<div class="app">
+  <nav id="nav"></nav>
+  <main>
+    <div class="topbar"><h1 id="title">Dashboard</h1><div class="who" id="who"></div></div>
+    <div id="content"><div class="loading">Sign in to continue</div></div>
+  </main>
+</div>
+<div class="veil" id="veil"><div class="modal" id="modal"></div></div>
+<div class="toast" id="toast"></div>
+
+<div class="login-veil" id="login">
+  <div class="login-box">
+    <div class="brandline">__APP_NAME__ · RECRUITER FMS</div>
+    <h3>Sign in</h3>
+    <label>Phone number</label><input id="lg-phone" type="tel" inputmode="numeric" autocomplete="username" placeholder="10-digit number">
+    <label>PIN</label><input id="lg-pin" type="password" inputmode="numeric" autocomplete="current-password" placeholder="••••">
+    <div class="err" id="lg-err"></div>
+    <div style="display:flex;justify-content:flex-end;margin-top:16px"><button class="btn gold" id="lg-btn" onclick="doLogin(this)">Sign in</button></div>
+    <div id="preview-wrap" style="display:none">
+      <button class="preview-btn" onclick="startPreview()">🔧 Preview mode — no login needed (not connected to data yet)</button>
+      <div class="note">Sheet not wired yet (CFG empty). Preview shows sample data only.</div>
+    </div>
+  </div>
+</div>
+
+<script src="config.js"></script>
+<script>
+var CFG = window.RF_CFG || {
+    url: "",
+    token: ""
+};
+
+var PREVIEW_AVAILABLE = !(CFG.url && CFG.token);
+
+var PREVIEW = false;
+
+var H = {
+    Candidates: [ "UUID", "Candidate ID", "Created On", "Candidate Name", "Phone", "Email", "City", "Position", "Source", "Reference", "Experience (Yrs)", "Current CTC", "Expected CTC", "Notice Period", "Resume Link", "Status", "Lane", "Recruiter", "Routed On", "Stage", "Next Follow-up", "Next Type", "Last Remarks", "Updated On", "Entered By", "Call Done", "Call Status", "Notes", "Final CTC", "Joining Date" ],
+    Interviews: [ "UUID", "Candidate UUID", "Candidate ID", "Candidate Name", "Round", "Scheduled On", "Mode", "Interviewer", "Status", "Rating", "Result", "Feedback", "Updated By", "Updated On" ],
+    Remarks: [ "Timestamp", "Candidate UUID", "Candidate ID", "By", "Stage", "Remarks", "Next Follow-up" ],
+    Recruiters: [ "Name", "Phone", "Lane", "Active" ],
+    Team: [ "Name", "Lane", "Role", "Active" ],
+    "Recycle Bin": [ "Deleted On", "Deleted By", "Source Tab", "Row JSON", "Restored On" ],
+    "Activity Log": [ "Timestamp", "Who", "Action", "Details" ],
+    "Recruitment Expenses": [ "UUID", "Date", "Amount", "Invoice Link", "Invoice Name", "Added By" ]
+};
+
+var EXP_TAB = "Recruitment Expenses";
+
+var TAB_LIST = Object.keys(H).filter(function(t) {
+    return t !== EXP_TAB;
+});
+
+var PIPE = [ "New", "Screening", "Interview R1", "Interview R2", "Interview R3", "CTC Discussion", "Joining", "Joined" ];
+
+var PARK = [ "On Hold", "Not Suitable", "Rejected", "Not Interested", "Offer Declined", "Dropped / No Show" ];
+
+var CLOSING = [ "CTC Discussion", "Joining", "Offer Sent", "Offer Accepted" ];
+
+var ROUNDS = [ "R1", "R2", "R3" ];
+
+var ROUND_PLAN = [ {
+    r: "R1",
+    t: "Round 1",
+    who: "Not set",
+    short: "not set"
+}, {
+    r: "R2",
+    t: "Round 2",
+    who: "Not set",
+    short: "not set"
+}, {
+    r: "R3",
+    t: "Round 3",
+    who: "Not set",
+    short: "not set"
+} ];
+
+var ST_MAP = {
+    R1: "Interview R1",
+    R2: "Interview R2",
+    R3: "Interview R3",
+    Technical: "Interview R2",
+    HR: "Interview R3"
+};
+
+var AFTER = {
+    R1: "Interview R2",
+    R2: "Interview R3",
+    R3: "CTC Discussion",
+    Technical: "Interview R3",
+    HR: "CTC Discussion"
+};
+
+var SOURCES = [ "Naukri", "LinkedIn", "Indeed", "Referral", "Walk-in", "Campus", "Consultant", "Website", "Other" ];
+
+var POSITIONS = [ "Relationship Manager", "Sales Executive", "Client Servicing", "Operations", "MIS / Data", "Tele-caller", "Branch Manager", "Intern", "Other" ];
+
+var NOTICE = [ "Immediate", "15 days", "30 days", "60 days", "90 days" ];
+
+var FOLLOW_TYPES = [ "Call", "WhatsApp", "Document" ];
+
+var CALL_OUT = [ "Suitable", "On Stand By", "Not Responding", "Not Suitable" ];
+
+var PENDING_OUT = [ "Suitable", "On Stand By", "Not Responding" ];
+
+var MODES = [ "In-person (office)", "Zoom", "Google Meet", "Phone" ];
+
+var CALL_DONE = "Call Done";
+
+var ALL_COLS = [ "Call Done", "Call Status", "Notes" ];
+
+var CTC_COLS = [ "Final CTC", "Joining Date" ];
+
+var ALL_CALL_ST = [ "Suitable", "Not Suitable", "On Stand By", "Not Responding" ];
+
+var CALL_NOTE_TAG = "📞 Call notes: ";
+
+var INTRO_MSG = "Hi! Thank you for your interest in joining *__APP_NAME__*.\n" + "We will share the next steps with you shortly.\n" + "For any query you can WhatsApp or call me.\n\n" + "Best Regards,\n__APP_NAME__";
+
+var IQ_URL = location.origin + "/test/iq/";
+
+function enc(x) {
+    return encodeURIComponent(String(x || ""));
+}
+
+function iqLink(c) {
+    return IQ_URL + "?name=" + enc(c["Candidate Name"]) + "&phone=" + digits(c.Phone) + "&email=" + enc(c.Email);
+}
+
+function discLink(c) {
+    return location.origin + "/test/disc/?name=" + enc(c["Candidate Name"]) + "&phone=" + digits(c.Phone) + (c.Email ? "&email=" + enc(c.Email) : "") + (c.Position ? "&role=" + enc(c.Position) : "");
+}
+
+function testMsg(c, name, url) {
+    return "Hi " + c["Candidate Name"] + ",\n\nAs the next step of your interview process with __APP_NAME__, please complete this *" + name + "*:\n" + url + "\n\nYour mobile number" + (c.Email ? " and email are" : " is") + " already filled in — please keep " + (c.Email ? "them" : "it") + " as is" + (c.Email ? "" : " and add your email") + ".\n\nBest Regards,\n__APP_NAME__";
+}
+
+var ACTIONS = [ {
+    k: "intro",
+    n: 1,
+    label: "Intro / testimonial",
+    tag: "📤 Intro sent on WhatsApp",
+    msg: function(c) {
+        return INTRO_MSG;
+    }
+}, {
+    k: "iq",
+    n: 2,
+    label: "IQ test",
+    tag: "📤 IQ test sent on WhatsApp",
+    tab: "IQ Results",
+    fields: [ "IQ Score", "Raw Score" ],
+    msg: function(c) {
+        return testMsg(c, "IQ (Abstract Reasoning) test", iqLink(c));
+    }
+}, {
+    k: "disc",
+    n: 3,
+    label: "DISC test",
+    tag: "📤 DISC test sent on WhatsApp",
+    tab: "DISC Results",
+    fields: [ "DISC Type", "Counts", "Summary" ],
+    msg: function(c) {
+        return testMsg(c, "DISC personality test", discLink(c));
+    }
+} ];
+
+var INTRO_TAG = ACTIONS[0].tag;
+
+var MARKS = [ {
+    k: "company",
+    n: 4,
+    label: "Company / Job introduction given",
+    tag: "✅ Company introduction done",
+    undo: "⬜ Company introduction marked not done"
+}, {
+    k: "notes",
+    n: 5,
+    label: "Final interviewer's notes updated",
+    tag: "✅ Final interviewer's notes updated",
+    undo: "⬜ Final interviewer's notes marked not done"
+}, {
+    k: "zoomown",
+    n: 6,
+    label: "Zoom video — final interviewer made owner",
+    tag: "✅ Zoom video owner set",
+    undo: "⬜ Zoom video owner marked not done"
+}, {
+    k: "zoomfms",
+    n: 7,
+    label: "Zoom interview link pasted in FMS",
+    tag: "✅ Zoom interview link pasted in FMS",
+    undo: "⬜ Zoom interview link in FMS marked not done"
+}, {
+    k: "calcand",
+    n: 8,
+    label: "Calendar invite sent to candidate",
+    tag: "✅ Calendar invite sent to candidate",
+    undo: "⬜ Calendar invite to candidate marked not done"
+}, {
+    k: "calfinal",
+    n: 9,
+    label: "Final interview added to the final interviewer's calendar",
+    tag: "✅ Final interview added to the final interviewer's calendar",
+    undo: "⬜ Final interview calendar marked not done"
+}, {
+    k: "analytic",
+    n: 10,
+    label: "Analytical test given to candidate",
+    tag: "✅ Analytical test given to candidate",
+    undo: "⬜ Analytical test marked not given"
+} ];
+
+var NR_ON = "⊘ Not required: ", NR_OFF = "⊘ Not required removed: ";
+
+function nrOn(c, k) {
+    var rm = remarksOf(c), t = "[" + k + "]";
+    for (var i = rm.length - 1; i >= 0; i--) {
+        var r = String(rm[i].Remarks || "");
+        if (r.slice(-t.length) !== t) continue;
+        if (r.indexOf(NR_ON) === 0) return rm[i].Timestamp || "yes";
+        if (r.indexOf(NR_OFF) === 0) return "";
+    }
+    return "";
+}
+
+function nrToggle(id, k) {
+    var c = cand(id), a = ACTIONS.concat(MARKS).filter(function(x) {
+        return x.k === k;
+    })[0];
+    if (!c || !a) return;
+    var on = !nrOn(c, k), t = nowS(), rec = {
+        Timestamp: t,
+        "Candidate UUID": id,
+        "Candidate ID": c["Candidate ID"],
+        By: USER.name,
+        Stage: c.Stage || "New",
+        Remarks: (on ? NR_ON : NR_OFF) + a.label + " [" + k + "]",
+        "Next Follow-up": ""
+    };
+    (DB["Remarks"] = DB["Remarks"] || []).push(Object.assign({
+        _row: 0
+    }, rec));
+    if (!PREVIEW) {
+        appendObj("Remarks", rec).catch(function(e) {
+            toast("⚠ " + e.message);
+        });
+        logIt(a.label + (on ? " — not required" : " — required again"), c["Candidate ID"] + " · " + c["Candidate Name"]).catch(function() {});
+    }
+    toast(on ? "⊘ " + a.label + " — Not Required (not counted in score)" : "↺ " + a.label + " — required again");
+    render();
+    if ($("#veil").classList.contains("open") && $("#lead-" + id)) mLead(id);
+}
+
+function nrBtn(c, k, on) {
+    return '<button class="btn sm ' + (on ? "green" : "ghost") + '" style="min-width:0;font-size:10.5px;padding:2px 8px;margin-left:auto" title="' + (on ? "Click again to undo" : "Process stopped for a reason outside the recruiter's control — this point is not counted in the score") + '" onclick="nrToggle(' + jq(c.UUID) + "," + jq(k) + ')">' + (on ? "✓ Done" : "Not Required") + "</button>";
+}
+
+function nrChip(ts) {
+    return '<span class="chip ok">✓ Done — Not required' + (ts && ts !== "yes" ? " " + esc(ts) : "") + "</span>";
+}
+
+function markOn(c, a) {
+    var rm = remarksOf(c);
+    for (var i = rm.length - 1; i >= 0; i--) {
+        var r = String(rm[i].Remarks || "");
+        if (r.indexOf(a.tag) === 0) return rm[i].Timestamp || "done";
+        if (r.indexOf(a.undo) === 0) return "";
+    }
+    return "";
+}
+
+var OPT_TABS = ACTIONS.filter(function(a) {
+    return a.tab;
+}).map(function(a) {
+    return a.tab;
+});
+
+var WA_SVG = '<svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2c-1.5 0-3-.4-4.3-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.7.5-.1 1.5-.6 1.8-1.2.2-.6.2-1.1.1-1.2l-.5-.2z"/></svg>';
+
+var USER = null, DB = {}, VIEW = "dashboard", VIEWARG = null;
+
+function $(s) {
+    return document.querySelector(s);
+}
+
+function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function(c) {
+        return {
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#39;"
+        }[c];
+    });
+}
+
+function jq(s) {
+    return esc(JSON.stringify(String(s == null ? "" : s)));
+}
+
+function toast(m) {
+    var t = $("#toast");
+    t.textContent = m;
+    t.style.display = "block";
+    clearTimeout(toast._t);
+    toast._t = setTimeout(function() {
+        t.style.display = "none";
+    }, 2800);
+}
+
+function uuid() {
+    if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
+    return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, function(c) {
+        var r = Math.random() * 16 | 0;
+        return (c === "x" ? r : r & 3 | 8).toString(16);
+    });
+}
+
+function istParts(d) {
+    var f = new Intl.DateTimeFormat("en-GB", {
+        timeZone: "Asia/Kolkata",
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit",
+        hour: "2-digit",
+        minute: "2-digit",
+        hour12: false
+    }).formatToParts(d);
+    var o = {};
+    f.forEach(function(p) {
+        o[p.type] = p.value;
+    });
+    if (o.hour === "24") o.hour = "00";
+    return o;
+}
+
+function fmtD(d) {
+    var o = istParts(d);
+    return o.day + "/" + o.month + "/" + o.year + " " + o.hour + ":" + o.minute;
+}
+
+function nowS() {
+    return fmtD(new Date);
+}
+
+function parseD(s) {
+    if (!s) return null;
+    if (s instanceof Date) return s;
+    var m = String(s).match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})(?:[ ,T]+(\d{1,2}):(\d{2}))?/);
+    if (m) return new Date(Date.UTC(+m[3], +m[2] - 1, +m[1], +(m[4] || 0), +(m[5] || 0)) - 330 * 6e4);
+    var d = new Date(s);
+    return isNaN(d) ? null : d;
+}
+
+function toInput(s) {
+    var d = parseD(s);
+    if (!d) return "";
+    var o = istParts(d);
+    return o.year + "-" + o.month + "-" + o.day + "T" + o.hour + ":" + o.minute;
+}
+
+function fromInput(v) {
+    if (!v) return "";
+    var m = v.match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/);
+    return m ? m[3] + "/" + m[2] + "/" + m[1] + " " + m[4] + ":" + m[5] : "";
+}
+
+function toDateIn(s) {
+    var d = parseD(s);
+    if (!d) return "";
+    var o = istParts(d);
+    return o.year + "-" + o.month + "-" + o.day;
+}
+
+function fromDateIn(v) {
+    var m = String(v || "").match(/^(\d{4})-(\d{2})-(\d{2})/);
+    return m ? m[3] + "/" + m[2] + "/" + m[1] + " 10:00" : "";
+}
+
+function dOnly(s) {
+    return String(s || "").split(" ")[0];
+}
+
+function addH(h) {
+    return fmtD(new Date(Date.now() + h * 36e5));
+}
+
+function dayKey(d) {
+    var o = istParts(d);
+    return o.year + o.month + o.day;
+}
+
+function isDueToday(s) {
+    var d = parseD(s);
+    return d && dayKey(d) <= dayKey(new Date);
+}
+
+function cellStr(v) {
+    if (v instanceof Date) return fmtD(v);
+    if (typeof v === "string" && /^\d{4}-\d{2}-\d{2}T/.test(v)) {
+        var d = new Date(v);
+        if (!isNaN(d)) return fmtD(d);
+    }
+    return v == null ? "" : String(v);
+}
+
+function digits(p) {
+    var s = String(p || "").replace(/\D/g, "");
+    return s.length > 10 ? s.slice(-10) : s;
+}
+
+function maskPh(p) {
+    var d = digits(p);
+    if (d.length < 6) return d ? "•••••" : "";
+    return d.slice(0, 2) + "•••••" + d.slice(-3);
+}
+
+function isAdmin() {
+    return USER && (USER.level === "Admin" || USER.level === "Manager");
+}
+
+function inr(n) {
+    var x = parseFloat(String(n || "").replace(/[^\d.]/g, ""));
+    return isNaN(x) ? "" : "₹" + x.toLocaleString("en-IN", {
+        maximumFractionDigits: 0
+    });
+}
+
+function pm(n) {
+    var s = inr(n);
+    return s ? s + "/mo" : "—";
+}
+
+function ctcHint(id) {
+    var e = document.getElementById(id), h = document.getElementById(id + "-h");
+    if (e && h) h.textContent = e.value ? pm(e.value) + " · ≈ " + inr((parseFloat(e.value) || 0) * 12) + "/yr" : "";
+}
+
+function ctcInput(id, val, lbl) {
+    return "<label>" + esc(lbl) + '</label><input id="' + id + '" type="number" min="0" step="500" inputmode="numeric" placeholder="e.g. 25000" value="' + esc(val || "") + '" oninput="ctcHint(\'' + id + '\')"><div class="hint" id="' + id + '-h">' + (val ? pm(val) + " · ≈ " + inr((parseFloat(val) || 0) * 12) + "/yr" : "") + "</div>";
+}
+
+function sel(opts, cur, blank) {
+    return (blank !== undefined ? '<option value="">' + esc(blank) + "</option>" : "") + opts.map(function(o) {
+        var v = typeof o === "object" ? o.v : o, l = typeof o === "object" ? o.l : o;
+        return '<option value="' + esc(v) + '"' + (String(v) === String(cur) ? " selected" : "") + ">" + esc(l) + "</option>";
+    }).join("");
+}
+
+function usedIn(rows, col) {
+    var s = {};
+    rows.forEach(function(c) {
+        var x = String(c[col] || "").trim();
+        if (x) s[x] = 1;
+    });
+    return Object.keys(s);
+}
+
+function used(col) {
+    return usedIn(C(), col);
+}
+
+function comboList(id, base, extra, cur, ph) {
+    var all = base.slice();
+    (extra || []).forEach(function(x) {
+        if (all.indexOf(x) < 0) all.push(x);
+    });
+    return '<input id="' + id + '" list="' + id + '-dl" value="' + esc(cur || "") + '" placeholder="' + esc(ph || "Pick from list or type manually") + '" autocomplete="off">' + '<datalist id="' + id + '-dl">' + all.map(function(o) {
+        return '<option value="' + esc(o) + '">';
+    }).join("") + "</datalist>";
+}
+
+function combo(id, base, col, cur) {
+    return comboList(id, base, used(col), cur);
+}
+
+function modeCombo(id, cur) {
+    return comboList(id, MODES, usedIn(I(), "Mode"), cur, "In-person / Zoom… or type");
+}
+
+function fwd(cur, to) {
+    return PIPE.indexOf(to) > PIPE.indexOf(cur) ? to : cur;
+}
+
+function dueChip(s) {
+    var d = parseD(s);
+    if (!d) return '<span class="sub2">—</span>';
+    var now = new Date, cls = d < now ? "overdue" : dayKey(d) === dayKey(now) ? "today" : "up";
+    return '<span class="chip ' + cls + '">' + esc(fmtD(d)) + "</span>";
+}
+
+function stageChip(st) {
+    st = st || "New";
+    if (st === "Joined") return '<span class="chip ok">✅ Joined</span>';
+    if (CLOSING.indexOf(st) >= 0) return '<span class="chip today">' + esc(st) + "</span>";
+    if (PARK.indexOf(st) >= 0) return '<span class="chip bad">' + esc(st) + "</span>";
+    if (/^Interview|HR Round/.test(st)) return '<span class="chip blue">' + esc(st) + "</span>";
+    return '<span class="chip up">' + esc(st) + "</span>";
+}
+
+function resChip(r) {
+    if (!r) return "";
+    var cls = /^(Selected|Next Round|Agreed|Joined)$/.test(r) ? "ok" : r === "Hold" ? "today" : "bad";
+    return '<span class="chip ' + cls + '">' + esc(r) + "</span>";
+}
+
+function phCell(c) {
+    if (!c.Phone) return '<span class="sub2">—</span>';
+    return '<span class="ph" title="Click to reveal" onclick="revealPh(this,' + jq(c.UUID) + ')">' + esc(maskPh(c.Phone)) + "</span>";
+}
+
+function revealPh(el, id) {
+    var c = cand(id);
+    if (!c) return;
+    var d = digits(c.Phone);
+    el.outerHTML = '<a class="wa" target="_blank" rel="noopener" href="https://wa.me/91' + esc(d) + '">' + esc(d) + "</a>";
+    if (!PREVIEW) logIt("Phone revealed", c["Candidate ID"] + " · " + c["Candidate Name"]).catch(function() {});
+}
+
+function nameLink(c) {
+    return '<span class="nm" title="Open lead card" onclick="mLead(' + jq(c.UUID) + ')">' + esc(c["Candidate Name"]) + "</span>";
+}
+
+function callDone(c) {
+    return c["Next Type"] === CALL_DONE;
+}
+
+function pendingOut(c) {
+    return PENDING_OUT.indexOf(c["Next Type"]) >= 0 ? c["Next Type"] : "";
+}
+
+function remarksOf(c) {
+    return (DB["Remarks"] || []).filter(function(r) {
+        return r["Candidate UUID"] === c.UUID;
+    });
+}
+
+function lastStatus(c) {
+    var rm = remarksOf(c);
+    for (var i = rm.length - 1; i >= 0; i--) {
+        var m = String(rm[i].Remarks || "").match(/^Call done · (Suitable|On Stand By|Not Responding|Not Suitable)/);
+        if (m) return m[1];
+    }
+    return "";
+}
+
+function spoke(c) {
+    if (c["Call Done"] === "Yes") return true;
+    if (c["Call Done"] === "No") return false;
+    return callDone(c) || !!pendingOut(c) || !!lastStatus(c);
+}
+
+function curStatus(c) {
+    return c["Call Status"] || pendingOut(c) || lastStatus(c) || "";
+}
+
+function early(c) {
+    return PIPE.indexOf(c.Stage || "New") <= 1 && PARK.indexOf(c.Stage) < 0;
+}
+
+function isSuitable(c) {
+    return pendingOut(c) === "Suitable" || lastStatus(c) === "Suitable" || c["Call Status"] === "Suitable";
+}
+
+function sentAt(c, tag) {
+    var r = remarksOf(c).filter(function(x) {
+        return String(x.Remarks || "").indexOf(tag) === 0;
+    });
+    return r.length ? r[r.length - 1].Timestamp : "";
+}
+
+function introSent(c) {
+    return sentAt(c, INTRO_TAG);
+}
+
+function testResult(c, a) {
+    if (!a.tab) return null;
+    var rows = DB[a.tab] || [], ph = digits(c.Phone), em = String(c.Email || "").toLowerCase().trim(), hit = null;
+    rows.forEach(function(r) {
+        var rp = digits(r.Phone || r.Mobile || ""), re = String(r.Email || "").toLowerCase().trim();
+        if (ph.length === 10 && rp === ph || em && re === em) hit = r;
+    });
+    if (!hit) return null;
+    var fields = (a.fields || []).filter(function(k) {
+        return String(hit[k] || "").trim() !== "";
+    }).map(function(k) {
+        return [ k, hit[k] ];
+    });
+    return {
+        when: hit.Timestamp || "",
+        fields: fields
+    };
+}
+
+function scoreHtml(res) {
+    if (!res) return "";
+    return '<span class="chip ok">✓ Filled' + (res.when ? " " + esc(dOnly(res.when)) : "") + "</span> " + res.fields.map(function(f) {
+        var long = String(f[1]).length > 40;
+        return '<span class="chip score" title="' + esc(f[0] + ": " + f[1]) + '">' + esc(f[0]) + ": " + esc(long ? String(f[1]).slice(0, 40) + "…" : f[1]) + "</span>";
+    }).join(" ");
+}
+
+function testChips(c) {
+    return ACTIONS.filter(function(a) {
+        return a.tab;
+    }).map(function(a) {
+        var r = testResult(c, a);
+        if (!r) return "";
+        var f = r.fields[0];
+        return '<span class="chip score" title="' + esc(a.label) + '">' + esc(a.k.toUpperCase()) + (f ? " " + esc(f[1]) : " ✓") + "</span>";
+    }).join(" ");
+}
+
+function waIcon(c) {
+    if (!isSuitable(c) || !c.Phone) return "";
+    var s = introSent(c);
+    return ' <button class="waicon' + (s ? " sent" : "") + '" title="' + (s ? "Intro sent " + esc(s) + " — click to send again" : "① Send intro / testimonial on WhatsApp") + '" onclick="sendWA(' + jq(c.UUID) + ",'intro')\">" + WA_SVG + (s ? '<span class="tick">✓</span>' : "") + "</button>";
+}
+
+function outChip(o) {
+    var cls = o === "Suitable" ? "ok" : o === "On Stand By" ? "blue" : o === "Not Responding" ? "today" : "bad";
+    return '<span class="chip ' + cls + '">' + esc(o) + "</span>";
+}
+
+function callBtn(c) {
+    return spoke(c) ? '<button class="btn sm green" title="Call done" onclick="toast(\'' + (callDone(c) ? "Call done — pick a Status" : "Call done — click the name for next step") + "')\">✓ Call Done</button>" : '<button class="btn sm red" title="Click when the call is done" onclick="mCallNotes(' + jq(c.UUID) + ')">📞 Call</button>';
+}
+
+function statusCell(c) {
+    if (callDone(c)) return '<select class="stsel live" onchange="if(this.value){setStatus(' + jq(c.UUID) + ',this.value);}">' + sel(CALL_OUT, "", "— set status —") + "</select>";
+    var p = pendingOut(c), tc = testChips(c);
+    if (p) return outChip(p) + waIcon(c) + (tc ? '<div style="margin-top:3px">' + tc + "</div>" : "") + '<div class="sub2" style="margin-top:3px">→ click name for next step</div>';
+    var ls = curStatus(c);
+    return (ls ? outChip(ls) + waIcon(c) + (tc ? '<div style="margin-top:3px">' + tc + "</div>" : "") + '<div style="margin-top:4px"></div>' : "") + '<select class="stsel" disabled title="Mark the call done first">' + sel([], "", "— call first —") + "</select>";
+}
+
+function nextCell(c) {
+    if (callDone(c)) return '<span class="chip ok">STATUS PENDING</span>';
+    if (pendingOut(c)) return '<span class="chip today">NEXT STEP PENDING</span>';
+    return (c["Next Type"] ? '<span class="chip ' + (/Interview|Joining|CTC/.test(c["Next Type"]) ? "today" : "up") + '">' + esc(String(c["Next Type"]).toUpperCase()) + "</span> " : "") + dueChip(c["Next Follow-up"]);
+}
+
+function sendWA(id, k) {
+    var c = cand(id), a = ACTIONS.filter(function(x) {
+        return x.k === k;
+    })[0];
+    if (!c || !a) return;
+    var d = digits(c.Phone);
+    if (d.length !== 10) return toast("⚠ No valid phone number for this candidate");
+    window.open("https://wa.me/91" + d + "?text=" + encodeURIComponent(a.msg(c)), "_blank", "noopener");
+    var t = nowS(), rec = {
+        Timestamp: t,
+        "Candidate UUID": id,
+        "Candidate ID": c["Candidate ID"],
+        By: USER.name,
+        Stage: c.Stage || "New",
+        Remarks: a.tag,
+        "Next Follow-up": ""
+    };
+    (DB["Remarks"] = DB["Remarks"] || []).push(Object.assign({
+        _row: 0
+    }, rec));
+    if (!PREVIEW) {
+        appendObj("Remarks", rec).catch(function(e) {
+            toast("⚠ " + e.message);
+        });
+        logIt(a.label + " sent on WhatsApp", c["Candidate ID"] + " · " + c["Candidate Name"]).catch(function() {});
+    }
+    toast("📤 WhatsApp opened — " + a.label + " marked as sent");
+    render();
+    if ($("#veil").classList.contains("open") && $("#lead-" + id)) mLead(id);
+}
+
+function markDone(id, k) {
+    var c = cand(id), a = MARKS.filter(function(x) {
+        return x.k === k;
+    })[0];
+    if (!c || !a) return;
+    var on = !markOn(c, a), t = nowS(), rec = {
+        Timestamp: t,
+        "Candidate UUID": id,
+        "Candidate ID": c["Candidate ID"],
+        By: USER.name,
+        Stage: c.Stage || "New",
+        Remarks: on ? a.tag : a.undo,
+        "Next Follow-up": ""
+    };
+    (DB["Remarks"] = DB["Remarks"] || []).push(Object.assign({
+        _row: 0
+    }, rec));
+    if (!PREVIEW) {
+        appendObj("Remarks", rec).catch(function(e) {
+            toast("⚠ " + e.message);
+        });
+        logIt(a.label + (on ? " — done" : " — not done"), c["Candidate ID"] + " · " + c["Candidate Name"]).catch(function() {});
+    }
+    toast(on ? "✅ " + a.label + " — " + t : "⬜ " + a.label + " — marked not done");
+    render();
+    if ($("#veil").classList.contains("open") && $("#lead-" + id)) mLead(id);
+}
+
+var VLINK_TAG = "🔗 Virtual interview link: ";
+
+function vLink(c) {
+    var rm = remarksOf(c);
+    for (var i = rm.length - 1; i >= 0; i--) {
+        var r = String(rm[i].Remarks || "");
+        if (r.indexOf(VLINK_TAG) === 0) return {
+            url: r.slice(VLINK_TAG.length).trim(),
+            ts: rm[i].Timestamp || ""
+        };
+    }
+    return null;
+}
+
+function vLinkRow(c) {
+    var L = vLink(c), u = L && L.url;
+    return '<div class="actrow" style="flex-wrap:wrap"><span style="font-size:12.5px;font-weight:600;color:var(--ink);min-width:150px">🔗 Virtual interview link</span>' + '<input id="vlink-' + esc(c.UUID) + '" value="' + esc(u || "") + '" placeholder="Paste Zoom / Meet link…" style="flex:1;min-width:200px;max-width:360px;font-size:12.5px;padding:5px 8px" onkeydown="if(event.key===\'Enter\'){saveVLink(' + jq(c.UUID) + ');}">' + '<button class="btn sm" style="min-width:0" onclick="saveVLink(' + jq(c.UUID) + ')">Save</button>' + (u ? '<a class="btn sm green" style="text-decoration:none;min-width:0" href="' + esc(u) + '" target="_blank" rel="noopener">Open ↗</a><span class="chip ok">✓ Saved ' + esc(L.ts) + "</span>" : '<span class="chip bad">No link yet</span>') + "</div>";
+}
+
+function saveVLink(id) {
+    var c = cand(id), el = document.getElementById("vlink-" + id);
+    if (!c || !el) return;
+    var u = String(el.value || "").trim(), cur = vLink(c);
+    if (cur && cur.url === u) return toast("Link already saved");
+    if (u && !/^https?:\/\/\S+$/i.test(u)) return toast("⚠ Paste a full link starting with https://");
+    var t = nowS(), rec = {
+        Timestamp: t,
+        "Candidate UUID": id,
+        "Candidate ID": c["Candidate ID"],
+        By: USER.name,
+        Stage: c.Stage || "New",
+        Remarks: VLINK_TAG + u,
+        "Next Follow-up": ""
+    };
+    (DB["Remarks"] = DB["Remarks"] || []).push(Object.assign({
+        _row: 0
+    }, rec));
+    if (!PREVIEW) {
+        appendObj("Remarks", rec).catch(function(e) {
+            toast("⚠ " + e.message);
+        });
+        logIt("Virtual interview link " + (u ? "saved" : "cleared"), c["Candidate ID"] + " · " + c["Candidate Name"]).catch(function() {});
+    }
+    toast(u ? "🔗 Virtual interview link saved" : "Link cleared");
+    if ($("#veil").classList.contains("open") && $("#lead-" + id)) mLead(id);
+}
+
+async function refreshTests(id) {
+    if (PREVIEW) {
+        toast("Preview — no live results");
+        return;
+    }
+    try {
+        await loadOpt();
+        toast("🔄 Test results refreshed");
+        render();
+        if ($("#lead-" + id)) mLead(id);
+    } catch (e) {
+        toast("⚠ " + e.message);
+    }
+}
+
+function api(op, params) {
+    return fetch(CFG.url, {
+        method: "POST",
+        redirect: "follow",
+        headers: {
+            "Content-Type": "text/plain;charset=utf-8"
+        },
+        body: JSON.stringify(Object.assign({
+            op: op,
+            token: CFG.token
+        }, params || {}))
+    }).then(function(r) {
+        if (!r.ok) throw new Error("Bridge HTTP " + r.status);
+        return r.text().then(function(t) {
+            try {
+                return JSON.parse(t);
+            } catch (e) {
+                throw new Error("Bridge returned non-JSON (deployment access or URL wrong?)");
+            }
+        });
+    }).then(function(j) {
+        if (!j.ok) throw new Error(j.error);
+        return j.data;
+    });
+}
+
+function fileB64(f) {
+    return new Promise(function(res, rej) {
+        var r = new FileReader;
+        r.onload = function() {
+            res(String(r.result).split(",")[1] || "");
+        };
+        r.onerror = function() {
+            rej(new Error("Could not read file"));
+        };
+        r.readAsDataURL(f);
+    });
+}
+
+async function uploadFile(f, label) {
+    throw new Error("File uploads are switched off in this app — paste a link instead.");
+    var ext = (f.name.match(/\.[^.]+$/) || [ "" ])[0];
+    var d = await api("upload", {
+        folder: "Resumes",
+        name: String(label).replace(/[\\/:*?"<>|]/g, " ") + ext,
+        mime: f.type || "application/octet-stream",
+        data: await fileB64(f)
+    });
+    if (!d || !d.url) throw new Error("Upload failed — no link returned");
+    return d.url;
+}
+
+function toObjs(values) {
+    if (!values || !values.length) return [];
+    var h = values[0].map(function(x) {
+        return String(x).trim();
+    }), out = [];
+    for (var i = 1; i < values.length; i++) {
+        var r = values[i];
+        if (!r.some(function(v) {
+            return v !== "" && v != null;
+        })) continue;
+        var o = {
+            _row: i + 1
+        };
+        h.forEach(function(k, j) {
+            if (k) o[k] = cellStr(r[j]);
+        });
+        out.push(o);
+    }
+    return out;
+}
+
+async function loadOpt() {
+    await Promise.all(OPT_TABS.map(function(t) {
+        return api("read", {
+            tab: t
+        }).then(function(v) {
+            DB[t] = toObjs(v);
+        }).catch(function() {
+            DB[t] = [];
+        });
+    }));
+}
+
+async function loadExp() {
+    try {
+        DB[EXP_TAB] = toObjs(await api("read", {
+            tab: EXP_TAB
+        }));
+    } catch (e) {
+        DB[EXP_TAB] = [];
+    }
+}
+
+async function loadAll() {
+    if (PREVIEW) return;
+    var res = await api("readMany", {
+        tabs: TAB_LIST
+    });
+    res.forEach(function(x) {
+        DB[x.tab] = toObjs(x.values);
+    });
+    var cx = res.filter(function(x) {
+        return x.tab === "Candidates";
+    })[0];
+    if (cx) ensureCandCols(cx.values && cx.values[0] || []);
+    await loadOpt();
+    await loadExp();
+}
+
+async function fresh(tab) {
+    var o = toObjs(await api("read", {
+        tab: tab
+    }));
+    DB[tab] = o;
+    return o;
+}
+
+function guard() {
+    if (PREVIEW) {
+        toast("Preview only — not saved");
+        return false;
+    }
+    return true;
+}
+
+function rowOf(tab, obj) {
+    return H[tab].map(function(h) {
+        var v = obj[h];
+        return v == null ? "" : String(v);
+    });
+}
+
+async function appendObj(tab, obj) {
+    return api("append", {
+        tab: tab,
+        rows: [ rowOf(tab, obj) ]
+    });
+}
+
+async function setByUUID(tab, id, fields) {
+    var vals = await api("read", {
+        tab: tab
+    });
+    var h = vals[0].map(function(x) {
+        return String(x).trim();
+    });
+    var ui = h.indexOf("UUID");
+    if (ui < 0) throw new Error('Tab "' + tab + '" has no UUID column — app data looks damaged; restore it from the backup Sheet');
+    var row = 0;
+    for (var i = 1; i < vals.length; i++) {
+        if (String(vals[i][ui]).trim() === String(id)) {
+            row = i + 1;
+            break;
+        }
+    }
+    if (!row) throw new Error('Record not found in "' + tab + '" (UUID ' + id + ")");
+    var ops = [];
+    Object.keys(fields).forEach(function(k) {
+        var c = h.indexOf(k);
+        if (c < 0) throw new Error('Column "' + k + '" missing in "' + tab + '" — app data looks damaged; restore it from the backup Sheet');
+        ops.push({
+            op: "set",
+            tab: tab,
+            row: row,
+            col: c + 1,
+            values: [ [ fields[k] == null ? "" : String(fields[k]) ] ]
+        });
+    });
+    if (ops.length) await api("batch", {
+        ops: ops
+    });
+}
+
+async function logIt(action, details) {
+    return appendObj("Activity Log", {
+        Timestamp: nowS(),
+        Who: USER ? USER.name : "",
+        Action: action,
+        Details: details || ""
+    });
+}
+
+async function run(btn, fn, okMsg, after) {
+    if (!guard()) {
+        render();
+        return;
+    }
+    if (btn) btn.disabled = true;
+    try {
+        await fn();
+        await loadAll();
+        if (okMsg) toast(okMsg);
+        closeModal();
+        render();
+        if (after) after();
+    } catch (e) {
+        toast("⚠ " + e.message);
+        var er = $("#m-err");
+        if (er) {
+            er.textContent = e.message;
+            er.style.display = "block";
+        }
+    } finally {
+        if (btn) btn.disabled = false;
+    }
+}
+
+function C() {
+    return DB["Candidates"] || [];
+}
+
+function I() {
+    return DB["Interviews"] || [];
+}
+
+function R() {
+    return (DB["Recruiters"] || []).filter(function(r) {
+        return String(r.Active || "Yes").toLowerCase() !== "no" && r.Name;
+    });
+}
+
+function cand(id) {
+    return C().filter(function(c) {
+        return c.UUID === id;
+    })[0];
+}
+
+function lanes() {
+    var s = {};
+    R().forEach(function(r) {
+        var n = parseInt(r.Lane, 10);
+        if (n) s[n] = 1;
+    });
+    C().forEach(function(c) {
+        var n = parseInt(c.Lane, 10);
+        if (n) s[n] = 1;
+    });
+    var a = Object.keys(s).map(Number).sort(function(a, b) {
+        return a - b;
+    });
+    return a.length ? a : [ 1 ];
+}
+
+function ivOf(id) {
+    return I().filter(function(i) {
+        return i["Candidate UUID"] === id;
+    });
+}
+
+function ivRound(id, r) {
+    var l = ivOf(id).filter(function(i) {
+        return i.Round === r;
+    });
+    return l[l.length - 1];
+}
+
+function passed(i) {
+    return !!i && i.Status === "Done" && /^(Selected|Next Round|Agreed|Joined)$/.test(i.Result || "");
+}
+
+function isRoundIv(i) {
+    return i.Round !== "CTC" && i.Round !== "Joining";
+}
+
+function firstIvDone(c) {
+    return ivOf(c.UUID).some(function(i) {
+        return i.Status === "Done";
+    });
+}
+
+function isActive(c) {
+    return c.Status === "Routed" && PARK.indexOf(c.Stage) < 0 && c.Stage !== "Joined";
+}
+
+function isNew(c) {
+    return isActive(c) && !firstIvDone(c);
+}
+
+function isClosing(c) {
+    return CLOSING.indexOf(c.Stage || "") >= 0;
+}
+
+function isParked(c) {
+    return PARK.indexOf(c.Stage) >= 0;
+}
+
+function isJoined(c) {
+    return c.Stage === "Joined";
+}
+
+function visible(c) {
+    return isAdmin() || c.Recruiter === USER.name || c["Entered By"] === USER.name || waitIsMine(c);
+}
+
+function myC() {
+    return C().filter(visible);
+}
+
+function nextCandId() {
+    var mx = 0;
+    C().forEach(function(c) {
+        var m = String(c["Candidate ID"] || "").match(/(\d+)$/);
+        if (m) mx = Math.max(mx, +m[1]);
+    });
+    return "RC-" + String(mx + 1).padStart(4, "0");
+}
+
+function pickRecruiter(lane) {
+    var rs = R().filter(function(r) {
+        return parseInt(r.Lane, 10) === lane;
+    });
+    if (!rs.length) return "";
+    var load = {};
+    rs.forEach(function(r) {
+        load[r.Name] = 0;
+    });
+    C().forEach(function(c) {
+        if (isActive(c) && load[c.Recruiter] != null) load[c.Recruiter]++;
+    });
+    rs.sort(function(a, b) {
+        return load[a.Name] - load[b.Name];
+    });
+    return rs[0].Name;
+}
+
+function ivBadges(c) {
+    var iv = ivOf(c.UUID);
+    if (!iv.length) return '<span class="sub2">—</span>';
+    return iv.map(function(i) {
+        var cls = i.Status === "Done" ? passed(i) ? "done" : i.Result === "Hold" ? "sch" : "miss" : i.Status === "Scheduled" ? "sch" : i.Status === "No Show" || i.Status === "Cancelled" ? "miss" : "";
+        return '<span class="rb ' + cls + '" title="' + esc(i.Round + " · " + i.Status + (i.Result ? " · " + i.Result : "") + " · " + i["Scheduled On"]) + '">' + esc(i.Round) + "</span>";
+    }).join("");
+}
+
+function waitRound(c) {
+    if (!isActive(c) || callDone(c) || c["Next Type"] === "Not Responding") return "";
+    for (var k = 0; k < ROUND_PLAN.length; k++) {
+        var r = ROUND_PLAN[k].r, i = ivRound(c.UUID, r);
+        if (passed(i)) continue;
+        if (i && i.Status === "Done" && i.Result === "Rejected") return "";
+        if (k === 0) {
+            var ok = !!i || pendingOut(c) === "Suitable" || pendingOut(c) === "On Stand By" || PIPE.indexOf(c.Stage || "New") >= 1;
+            return ok ? r : "";
+        }
+        return r;
+    }
+    return "";
+}
+
+function planOf(r) {
+    return ROUND_PLAN.filter(function(p) {
+        return p.r === r;
+    })[0];
+}
+
+function nameMatch(a, b) {
+    a = String(a || "").toLowerCase().trim();
+    b = String(b || "").toLowerCase().trim();
+    return !!a && !!b && (a === b || a.split(" ")[0] === b.split(" ")[0]);
+}
+
+function waitIsMine(c) {
+    var r = waitRound(c);
+    return !!r && USER && nameMatch(planOf(r).who, USER.name);
+}
+
+function queueOf(r) {
+    return C().filter(function(c) {
+        return waitRound(c) === r && (isAdmin() || c.Recruiter === USER.name || c["Entered By"] === USER.name || nameMatch(planOf(r).who, USER.name));
+    });
+}
+
+function queueTiles() {
+    return '<div class="qgrid">' + ROUND_PLAN.map(function(p, ix) {
+        var q = queueOf(p.r), sch = q.filter(function(c) {
+            var i = ivRound(c.UUID, p.r);
+            return i && i.Status === "Scheduled";
+        }).length, dueT = q.filter(function(c) {
+            var i = ivRound(c.UUID, p.r);
+            return i && i.Status === "Scheduled" && isDueToday(i["Scheduled On"]);
+        }).length;
+        return '<div class="qt' + (q.length ? " hot" : "") + "\" onclick=\"nav('queue'," + (ix + 1) + ')"><div><div class="t">' + esc(p.t) + ' · interview queue</div><div class="w">' + esc(p.who) + "</div>" + '<div class="s">' + (q.length ? q.length + " waiting for your round" + (sch ? " · " + sch + " scheduled" : "") + (dueT ? ' · <b style="color:#8A6206">' + dueT + " today</b>" : "") : "No one waiting") + "</div></div>" + '<div><div class="n">' + q.length + '</div><div class="go">Open →</div></div></div>';
+    }).join("") + "</div>";
+}
+
+document.addEventListener("DOMContentLoaded", function() {
+    if (PREVIEW_AVAILABLE) $("#preview-wrap").style.display = "block";
+    var lp = $("#lg-phone"), lpin = $("#lg-pin");
+    lp.addEventListener("keydown", function(e) {
+        if (e.key === "Enter") {
+            e.preventDefault();
+            lpin.focus();
+        }
+    });
+    lpin.addEventListener("keydown", function(e) {
+        if (e.key === "Enter") {
+            e.preventDefault();
+            doLogin($("#lg-btn"));
+        }
+    });
+    try {
+        var s = sessionStorage.getItem("rfms_user");
+        if (s && !PREVIEW_AVAILABLE) {
+            USER = JSON.parse(s);
+            boot();
+        }
+    } catch (e) {}
+});
+
+async function doLogin(b) {
+    var err = $("#lg-err");
+    err.style.display = "none";
+    if (PREVIEW_AVAILABLE) {
+        err.textContent = "This app is not set up yet.";
+        err.style.display = "block";
+        return;
+    }
+    var phone = digits($("#lg-phone").value), pin = $("#lg-pin").value.trim();
+    if (phone.length !== 10 || !pin) {
+        err.textContent = "Enter your 10-digit phone number and PIN.";
+        err.style.display = "block";
+        return;
+    }
+    b.disabled = true;
+    try {
+        var u = await api("auth", {
+            phone: phone,
+            email: phone,
+            pin: pin
+        });
+        USER = {
+            name: u.name || phone,
+            level: u.level || u.role || "Doer",
+            phone: phone
+        };
+        try {
+            sessionStorage.setItem("rfms_user", JSON.stringify(USER));
+        } catch (e) {}
+        await boot();
+    } catch (e) {
+        var m = e.message || String(e);
+        if (/Failed to fetch|NetworkError|Load failed/i.test(m)) m = "Could not reach the bridge (" + m + "). Check internet / bridge deployment — this is NOT a PIN problem.";
+        err.textContent = m;
+        err.style.display = "block";
+    } finally {
+        b.disabled = false;
+    }
+}
+
+function logout() {
+    try {
+        sessionStorage.removeItem("rfms_user");
+    } catch (e) {}
+    location.reload();
+}
+
+async function boot() {
+    $("#content").innerHTML = '<div class="loading">Loading…</div>';
+    try {
+        await loadAll();
+        if (typeof syncRounds === "function") syncRounds();
+    } catch (e) {
+        if (/sign in again/i.test(e.message || "")) {
+            logout();
+            return;
+        }
+        $("#login").style.display = "none";
+        $("#content").innerHTML = '<div class="card"><div class="empty" style="color:var(--red)">Could not load the sheet: ' + esc(e.message) + "<br><br>Please try again in a minute.</div></div>";
+        buildNav();
+        return;
+    }
+    $("#login").style.display = "none";
+    var myQ = ROUND_PLAN.map(function(p, ix) {
+        return nameMatch(p.who, USER.name) ? ix + 1 : 0;
+    }).filter(Boolean)[0];
+    buildNav();
+    if (isAdmin()) nav("dashboard", null); else if (myQ) nav("queue", myQ); else nav("all", null);
+}
+
+function startPreview() {
+    PREVIEW = true;
+    USER = {
+        name: "Admin (preview)",
+        level: "Admin",
+        phone: "0000000000"
+    };
+    seedPreview();
+    $("#demoband").style.display = "flex";
+    $("#login").style.display = "none";
+    buildNav();
+    nav("dashboard");
+}
+
+function buildNav() {
+    var h = '<div class="brand"><b>__APP_NAME__</b><span>RECRUITER FMS</span></div>';
+    h += '<div class="nav-group">Overview</div>';
+    h += '<div class="nav-item" data-v="dashboard">📊 Dashboard</div>';
+    h += '<div class="nav-item act" onclick="mNewCand()">+ New Candidate</div>';
+    h += '<div class="nav-item" data-v="all">All Candidates <span class="cnt">' + myC().length + "</span></div>";
+    h += '<div class="nav-group">Interview Queue</div>';
+    ROUND_PLAN.forEach(function(p, ix) {
+        var n = queueOf(p.r).length;
+        h += '<div class="nav-item" data-v="queue" data-a="' + (ix + 1) + '">' + esc(p.r) + " · " + esc(p.short) + ' <span class="cnt' + (n ? " hot" : "") + '">' + n + "</span></div>";
+    });
+    h += '<div class="nav-group">Recruiter Lanes</div>';
+    if (isAdmin()) lanes().forEach(function(n) {
+        var k = C().filter(function(c) {
+            return isActive(c) && parseInt(c.Lane, 10) === n;
+        }).length;
+        h += '<div class="nav-item" data-v="lane" data-a="' + n + '">Recruiter FMS ' + n + ' <span class="cnt">' + k + "</span></div>";
+    });
+    h += '<div class="nav-item" data-v="interviews">🗓 Interviews</div>';
+    h += '<div class="nav-group">Closing</div>';
+    h += '<div class="nav-item" data-v="offers">CTC &amp; Joining</div>';
+    h += '<div class="nav-item" data-v="joined">Joined</div>';
+    h += '<div class="nav-item" data-v="parked">Parked / Rejected</div>';
+    h += '<div class="nav-group">Expenses</div>';
+    h += '<div class="nav-item" data-v="expenses">💰 Recruitment Expenses</div>';
+    if (isAdmin()) {
+        h += '<div class="nav-group">Admin</div>';
+        h += '<div class="nav-item" data-v="recruiters">👥 Team Members</div>';
+        h += '<div class="nav-item" data-v="bin">🗑 Recycle Bin</div>';
+        h += '<div class="nav-item" data-v="log">Activity Log</div>';
+    }
+    h += '<div class="nav-item" style="margin-top:14px;color:#8A93A8" onclick="logout()">⎋ Sign out</div>';
+    $("#nav").innerHTML = h;
+    $("#nav").querySelectorAll("[data-v]").forEach(function(el) {
+        el.addEventListener("click", function() {
+            nav(el.dataset.v, el.dataset.a ? +el.dataset.a : null);
+        });
+    });
+    $("#who").innerHTML = "<b>" + esc(USER.name) + "</b> · " + esc(USER.level) + (PREVIEW ? " · preview" : "");
+}
+
+function nav(v, a) {
+    VIEW = v;
+    VIEWARG = a;
+    render();
+    window.scrollTo(0, 0);
+}
+
+function render() {
+    buildNav();
+    document.querySelectorAll("#nav [data-v]").forEach(function(el) {
+        el.classList.toggle("on", el.dataset.v === VIEW && (VIEWARG == null || +el.dataset.a === VIEWARG));
+    });
+    var f = {
+        dashboard: rDash,
+        all: rAll,
+        queue: rQueue,
+        lane: rLane,
+        interviews: rInterviews,
+        offers: rOffers,
+        joined: rJoined,
+        parked: rParked,
+        expenses: rExp,
+        recruiters: rRecruiters,
+        bin: rBin,
+        log: rLog
+    }[VIEW] || rDash;
+    if ([ "recruiters", "bin", "log" ].indexOf(VIEW) >= 0 && !isAdmin()) {
+        VIEW = "all";
+        f = rAll;
+    }
+    f();
+}
+
+function setTitle(t) {
+    $("#title").textContent = t;
+}
+
+function searchBox(extra) {
+    return '<div class="searchbar"><input placeholder="Search name / ID / position / city…" oninput="filterRows(this.value)">' + (extra || "") + "</div>";
+}
+
+function filterRows(q) {
+    if (VIEW === "all") {
+        ALLQ = String(q || "");
+        applyAllFlt();
+        return;
+    }
+    q = q.toLowerCase();
+    document.querySelectorAll("#content tr[data-s]").forEach(function(tr) {
+        tr.style.display = tr.dataset.s.indexOf(q) >= 0 ? "" : "none";
+    });
+}
+
+function sKey(c) {
+    return esc([ c["Candidate ID"], c["Candidate Name"], c.Position, c.City, c.Recruiter, c.Source, c.Stage ].join(" ").toLowerCase());
+}
+
+function rDash() {
+    setTitle("Dashboard");
+    var cs = myC(), act = cs.filter(isActive), now = new Date;
+    var newP = act.filter(isNew).length;
+    var inIv = cs.filter(function(c) {
+        return /^Interview|HR Round/.test(c.Stage || "");
+    }).length;
+    var closing = cs.filter(isClosing).length;
+    var mk = istParts(now).year + istParts(now).month;
+    var joinedM = cs.filter(function(c) {
+        if (c.Stage !== "Joined") return false;
+        var d = parseD(c["Updated On"]);
+        return d && istParts(d).year + istParts(d).month === mk;
+    }).length;
+    var unrouted = cs.filter(function(c) {
+        return c.Status !== "Routed";
+    }).length;
+    var h = '<div class="rail">' + stop(cs.length, "Total Candidates", "nav('all')") + stop(unrouted, "Not Routed", "nav('all')", unrouted ? "var(--red)" : "") + stop(newP, "New · 1st Interview Pending", isAdmin() ? "nav('lane'," + lanes()[0] + ")" : "nav('all')", "#B00020") + stop(inIv, "In Interviews", "nav('interviews')") + stop(closing, "CTC / Joining", "nav('offers')") + stop(joinedM, "Joined This Month", "nav('joined')", "var(--green)") + "</div>";
+    h += queueTiles();
+    var max = 1, cnt = {};
+    PIPE.forEach(function(s) {
+        cnt[s] = cs.filter(function(c) {
+            return (c.Stage || "New") === s && (s !== "New" || c.Status === "Routed");
+        }).length;
+        max = Math.max(max, cnt[s]);
+    });
+    h += '<div class="grid2" style="gap:0 16px"><div class="card"><h2>Pipeline funnel</h2><div class="funnel" style="padding:6px 0">' + PIPE.map(function(s) {
+        return "<div class=\"row\" onclick=\"nav('all');setTimeout(function(){var x=document.getElementById('f-stage');if(x){x.value='" + s + '\';x.onchange();}},10)"><span style="font-size:12.5px">' + esc(s) + '</span><div class="bar' + (s === "Joined" ? " g" : "") + '" style="width:' + cnt[s] / max * 100 + '%"></div><span class="mono">' + cnt[s] + "</span></div>";
+    }).join("") + '<div class="row" onclick="nav(\'parked\')"><span style="font-size:12.5px;color:var(--red)">Parked</span><div class="bar" style="background:var(--red);width:' + cs.filter(function(c) {
+        return PARK.indexOf(c.Stage) >= 0;
+    }).length / max * 100 + '%"></div><span class="mono">' + cs.filter(function(c) {
+        return PARK.indexOf(c.Stage) >= 0;
+    }).length + "</span></div>" + "</div></div>";
+    var due = act.filter(function(c) {
+        if (callDone(c) || pendingOut(c)) return true;
+        var d = parseD(c["Next Follow-up"]);
+        return d && dayKey(d) <= dayKey(now);
+    }).sort(function(a, b) {
+        return (parseD(a["Next Follow-up"]) || 0) - (parseD(b["Next Follow-up"]) || 0);
+    });
+    h += '<div class="card"><h2>Due today & overdue <span class="mono">' + due.length + '</span></h2><div class="hscroll"><table style="min-width:620px"><tr><th>Candidate</th><th>Recruiter</th><th>Next</th><th>Call</th><th>Status</th></tr>' + (due.length ? due.slice(0, 15).map(function(c) {
+        return "<tr><td>" + nameLink(c) + '<div class="sub2">' + esc(c.Position) + "</div></td><td>" + esc(c.Recruiter) + "</td><td>" + nextCell(c) + '</td><td style="white-space:nowrap">' + callBtn(c) + "</td><td>" + statusCell(c) + "</td></tr>";
+    }).join("") : '<tr><td colspan="5" class="empty">Nothing due. 👍</td></tr>') + "</table></div></div></div>";
+    if (isAdmin()) {
+        var rs = R();
+        var names = {};
+        rs.forEach(function(r) {
+            names[r.Name] = r.Lane;
+        });
+        C().forEach(function(c) {
+            if (c.Recruiter && names[c.Recruiter] == null) names[c.Recruiter] = c.Lane;
+        });
+        var wk = Date.now() - 7 * 864e5;
+        h += '<div class="card"><h2>By recruiter</h2><div class="hscroll"><table style="min-width:700px"><tr><th>Recruiter</th><th>Lane</th><th>Active</th><th>New</th><th>Interviews (7d)</th><th>CTC / Joining</th><th>Joined</th><th>Parked</th></tr>' + (Object.keys(names).length ? Object.keys(names).map(function(n) {
+            var m = C().filter(function(c) {
+                return c.Recruiter === n;
+            });
+            var ids = {};
+            m.forEach(function(c) {
+                ids[c.UUID] = 1;
+            });
+            var iv7 = I().filter(function(i) {
+                var d = parseD(i["Scheduled On"]);
+                return isRoundIv(i) && ids[i["Candidate UUID"]] && d && d >= wk;
+            }).length;
+            return "<tr><td><b>" + esc(n) + '</b></td><td class="mono">' + esc(names[n] || "") + '</td><td class="mono">' + m.filter(isActive).length + '</td><td class="mono" style="color:#B00020">' + m.filter(isNew).length + '</td><td class="mono">' + iv7 + '</td><td class="mono">' + m.filter(isClosing).length + '</td><td class="mono" style="color:var(--green)">' + m.filter(function(c) {
+                return c.Stage === "Joined";
+            }).length + '</td><td class="mono">' + m.filter(function(c) {
+                return PARK.indexOf(c.Stage) >= 0;
+            }).length + "</td></tr>";
+        }).join("") : '<tr><td colspan="8" class="empty">No recruiters yet — add them under Admin → Recruiters.</td></tr>') + "</table></div></div>";
+    }
+    $("#content").innerHTML = h;
+}
+
+function stop(n, l, on, col) {
+    return '<div class="stop" onclick="' + on + '"><div class="n"' + (col ? ' style="color:' + col + '"' : "") + ">" + n + '</div><div class="l">' + esc(l) + "</div></div>";
+}
+
+function rQueue() {
+    var ix = Math.max(1, Math.min(3, VIEWARG || 1)), p = ROUND_PLAN[ix - 1], prev = ix > 1 ? ROUND_PLAN[ix - 2] : null;
+    setTitle(p.t + " · " + p.who + " — interview queue");
+    var q = queueOf(p.r).map(function(c) {
+        return {
+            c: c,
+            i: ivRound(c.UUID, p.r)
+        };
+    });
+    q.sort(function(a, b) {
+        var da = a.i && a.i.Status === "Scheduled" ? parseD(a.i["Scheduled On"]) : null, db = b.i && b.i.Status === "Scheduled" ? parseD(b.i["Scheduled On"]) : null;
+        if (da && db) return da - db;
+        if (da) return -1;
+        if (db) return 1;
+        return (parseD(a.c["Updated On"]) || 0) - (parseD(b.c["Updated On"]) || 0);
+    });
+    var tabs = '<div class="searchbar">' + ROUND_PLAN.map(function(x, k) {
+        var n = queueOf(x.r).length;
+        return '<button class="btn sm ' + (k + 1 === ix ? "gold" : "ghost") + "\" onclick=\"nav('queue'," + (k + 1) + ')">' + esc(x.t) + " · " + esc(x.short) + " (" + n + ")</button>";
+    }).join("") + "</div>";
+    var h = tabs + searchBox() + '<div class="card"><h2>Waiting for ' + esc(p.who) + ' <span class="mono">' + q.length + '</span></h2><div class="hscroll"><table style="min-width:1050px"><tr><th>Candidate</th><th>Phone</th><th>Position</th><th>Recruiter</th><th>Exp · NP · CTC</th><th>' + (prev ? esc(prev.t) + " result" : "Call status · tests") + "</th><th>This round</th><th></th></tr>" + (q.length ? q.map(function(x) {
+        var c = x.c, i = x.i, pv = prev ? ivRound(c.UUID, prev.r) : null;
+        var mine = i ? i.Status === "Scheduled" ? '<span class="chip today">Scheduled</span><div style="margin-top:3px">' + dueChip(i["Scheduled On"]) + '</div><div class="sub2">' + esc(i.Mode || "") + "</div>" : i.Result === "Hold" ? '<span class="chip today">On hold</span><div class="sub2">' + esc(i.Feedback || "") + "</div>" : resChip(i.Result) : '<span class="chip up">Not booked yet</span>';
+        var tc = testChips(c), cs = curStatus(c);
+        var before = prev ? (pv ? resChip(pv.Result) + (pv.Rating ? ' <span class="mono sub2">' + esc(pv.Rating) + "/5</span>" : "") + '<div class="sub2 rmk" title="' + esc(pv.Feedback) + '">' + esc(pv.Interviewer || "") + (pv.Feedback ? " — " + esc(pv.Feedback) : "") + "</div>" : "—") + (tc ? '<div style="margin-top:3px">' + tc + "</div>" : "") : (cs ? outChip(cs) + waIcon(c) : '<span class="sub2">—</span>') + (tc ? '<div style="margin-top:3px">' + tc + "</div>" : "");
+        return '<tr data-s="' + sKey(c) + '"><td>' + nameLink(c) + '<div class="sub2">' + esc(c["Candidate ID"]) + " · " + esc(c.City || "") + "</div>" + (c["Resume Link"] ? '<a class="sub2" href="' + esc(c["Resume Link"]) + '" target="_blank" rel="noopener">📄 Resume</a>' : "") + "</td><td>" + phCell(c) + "</td><td>" + esc(c.Position) + "</td><td>" + esc(c.Recruiter || "—") + "</td>" + '<td class="sub2" style="font-size:12px">' + esc([ c["Experience (Yrs)"] ? c["Experience (Yrs)"] + " yrs" : "", c["Notice Period"] ? "NP " + c["Notice Period"] : "" ].filter(Boolean).join(" · ") || "—") + "<div>" + (c["Expected CTC"] ? "Exp " + pm(c["Expected CTC"]) : "") + "</div></td>" + "<td>" + before + "</td><td>" + mine + "</td>" + '<td style="white-space:nowrap"><button class="btn sm gold" onclick="mLead(' + jq(c.UUID) + "," + jq(p.r) + ')">🎯 Take interview →</button></td></tr>';
+    }).join("") : '<tr><td colspan="8" class="empty">No one is waiting for ' + esc(p.who) + " right now. 👍</td></tr>") + "</table></div></div>";
+    $("#content").innerHTML = h;
+}
+
+var ALLF = "", ALLD = "", ALLR = "", ALLP = false, ALLQ = "";
+
+function ivTaken(c) {
+    return !!r1On(c) || ivOf(c.UUID).some(function(i) {
+        return isRoundIv(i) && i.Status === "Done";
+    });
+}
+
+function isSelected(c) {
+    return passed(ivRound(c.UUID, "R3")) || isClosing(c) || isJoined(c);
+}
+
+function waitHrs(c) {
+    if (spoke(c) || isParked(c) || isJoined(c)) return -1;
+    var d = parseD(c["Created On"]);
+    return d ? (Date.now() - d) / 36e5 : -1;
+}
+
+function isWaiting(c) {
+    return !spoke(c) && !isParked(c) && !isJoined(c);
+}
+
+function isLate(c) {
+    return waitHrs(c) >= 24;
+}
+
+function ageChip(c) {
+    var h = waitHrs(c);
+    if (h < 0) return "";
+    var s = h < 1 ? "<1h" : h < 24 ? Math.floor(h) + "h" : Math.floor(h / 24) + "d " + Math.floor(h % 24) + "h";
+    return '<div style="margin-top:3px"><span class="chip ' + (h >= 24 ? "overdue" : h >= 4 ? "today" : "up") + '" title="Time since entry without a call">⏱ ' + s + " uncalled</span></div>";
+}
+
+function dateOk(c) {
+    if (!ALLD) return true;
+    var d = parseD(c["Created On"]);
+    if (!d) return false;
+    var now = new Date;
+    if (ALLD === "today") return dayKey(d) === dayKey(now);
+    if (ALLD === "week") return now - d <= 7 * 864e5;
+    if (ALLD === "month") {
+        var a = istParts(d), b = istParts(now);
+        return a.year === b.year && a.month === b.month;
+    }
+    return true;
+}
+
+function recOk(c) {
+    return !ALLR || c.Recruiter === ALLR;
+}
+
+function baseRows() {
+    return myC().filter(function(c) {
+        return dateOk(c) && recOk(c);
+    });
+}
+
+function recNames() {
+    var s = {};
+    R().forEach(function(r) {
+        s[r.Name] = 1;
+    });
+    myC().forEach(function(c) {
+        if (c.Recruiter) s[c.Recruiter] = 1;
+    });
+    return Object.keys(s).sort();
+}
+
+var ALL_BOX = [ {
+    k: "",
+    l: "Total Candidates",
+    t: "Show all",
+    f: function() {
+        return true;
+    }
+}, {
+    k: "spoke",
+    l: "Candidates Spoken With",
+    t: "Call done",
+    col: "var(--green)",
+    f: spoke
+}, {
+    k: "wait",
+    l: "Candidates Waiting",
+    t: "Call not done yet (open leads)",
+    col: "var(--red)",
+    f: isWaiting
+}, {
+    k: "late",
+    l: "Waiting > 24h",
+    t: "Not called within 24 hours of entry",
+    col: "#B00020",
+    f: isLate
+}, {
+    k: "iv",
+    l: "Interviews Taken",
+    t: "At least one interview round done",
+    col: "var(--blue)",
+    f: ivTaken
+}, {
+    k: "sel",
+    l: "Selected",
+    t: "Cleared Round 3 / in CTC or Joining / Joined",
+    col: "#8A6206",
+    f: isSelected
+}, {
+    k: "join",
+    l: "Joined",
+    t: "Joined the company",
+    col: "var(--green)",
+    f: isJoined
+}, {
+    k: "rej",
+    l: "Rejected / Not Suitable",
+    t: "Parked — rejected, not suitable, declined, dropped",
+    col: "var(--red)",
+    f: isParked
+} ];
+
+function boxOf(k) {
+    return ALL_BOX.filter(function(b) {
+        return b.k === k;
+    })[0] || ALL_BOX[0];
+}
+
+function allStats() {
+    var rows = baseRows(), tot = rows.length;
+    return ALL_BOX.map(function(b) {
+        var n = rows.filter(b.f).length;
+        return '<div class="stop' + (ALLF === b.k ? " sel" : "") + '" title="' + esc(b.t) + '" onclick="fltAll(\'' + b.k + '\')"><div class="n"' + (b.col ? ' style="color:' + b.col + '"' : "") + ">" + n + '</div><div class="l">' + esc(b.l) + "</div>" + (b.k && tot ? '<div class="pc">' + Math.round(n / tot * 100) + "% of total</div>" : "") + "</div>";
+    }).join("");
+}
+
+function srcPerf() {
+    var rows = baseRows(), m = {};
+    rows.forEach(function(c) {
+        var s = String(c.Source || "").trim() || "Other";
+        (m[s] = m[s] || []).push(c);
+    });
+    function line(name, l, bold) {
+        var n = l.length, sp = l.filter(spoke).length, iv = l.filter(ivTaken).length, se = l.filter(isSelected).length, jn = l.filter(isJoined).length;
+        return "<tr" + (bold ? ' style="font-weight:700;background:#FBFAF7"' : "") + "><td>" + esc(name) + '</td><td class="mono">' + n + '</td><td class="mono">' + sp + '</td><td class="mono">' + iv + '</td><td class="mono">' + se + '</td><td class="mono" style="color:var(--green)">' + jn + '</td><td class="mono">' + (n ? Math.round(iv / n * 100) : 0) + '%</td><td class="mono">' + (n ? Math.round(jn / n * 100) : 0) + "%</td></tr>";
+    }
+    var keys = Object.keys(m).sort(function(a, b) {
+        return m[b].length - m[a].length;
+    });
+    var spend = (DB[EXP_TAB] || []).filter(function(x) {
+        return dateOk({
+            "Created On": x.Date
+        });
+    }).reduce(function(s, x) {
+        var n = parseFloat(String(x.Amount || "").replace(/[^\d.]/g, ""));
+        return s + (isNaN(n) ? 0 : n);
+    }, 0);
+    var jn = rows.filter(isJoined).length;
+    return '<table style="min-width:700px"><tr><th>Source</th><th>Candidates</th><th>Spoken</th><th>Interviewed</th><th>Selected</th><th>Joined</th><th>Interview %</th><th>Join %</th></tr>' + (keys.length ? keys.map(function(k) {
+        return line(k, m[k]);
+    }).join("") + line("Total", rows, true) : '<tr><td colspan="8" class="empty">No candidates in this period.</td></tr>') + "</table>" + '<div class="note" style="padding:8px 14px 12px">💰 Recruitment spend' + (ALLD ? " (this period)" : "") + ": <b>" + (inr(spend) || "₹0") + "</b> · Joined: <b>" + jn + "</b> · Cost per hire: <b>" + (jn && spend ? inr(spend / jn) : "—") + "</b>" + (ALLR ? " · spend is company-wide, not per recruiter" : "") + "</div>";
+}
+
+function updAllStats() {
+    var e = $("#all-stats");
+    if (e) e.innerHTML = allStats();
+    var s = $("#src-perf");
+    if (s) s.innerHTML = srcPerf();
+}
+
+function fltAll(k) {
+    ALLF = ALLF === k ? "" : k;
+    updAllStats();
+    applyAllFlt();
+}
+
+function setAllFlt(key, val) {
+    if (key === "d") ALLD = val; else if (key === "r") ALLR = val; else if (key === "p") ALLP = !!val;
+    updAllStats();
+    applyAllFlt();
+}
+
+function applyAllFlt() {
+    var fs = $("#f-stage"), sv = fs ? fs.value : "", bf = boxOf(ALLF).f, q = ALLQ.toLowerCase(), showPark = ALLP || ALLF === "rej" || PARK.indexOf(sv) >= 0, n = 0;
+    document.querySelectorAll("#content tr[data-u]").forEach(function(tr) {
+        var c = cand(tr.dataset.u);
+        var ok = !!c && dateOk(c) && recOk(c) && (!sv || tr.dataset.st === sv) && (!ALLF || bf(c)) && (!q || tr.dataset.s.indexOf(q) >= 0) && (showPark || !isParked(c));
+        tr.style.display = ok ? "" : "none";
+        if (ok) n++;
+    });
+    var e = $("#all-shown");
+    if (e) e.textContent = "showing " + n;
+}
+
+function syncCd() {
+    updAllStats();
+    applyAllFlt();
+}
+
+function rAll() {
+    setTitle("All Candidates");
+    ALLQ = "";
+    var all = myC().slice().reverse();
+    var late = all.filter(isLate).sort(function(a, b) {
+        return waitHrs(b) - waitHrs(a);
+    });
+    var rows = late.concat(all.filter(function(c) {
+        return !isLate(c);
+    }));
+    var filters = '<select id="f-stage"><option value="">All stages</option>' + sel([ "Not routed" ].concat(PIPE, PARK), "") + "</select>" + '<select id="f-date" onchange="setAllFlt(\'d\',this.value)">' + sel([ {
+        v: "",
+        l: "All time"
+    }, {
+        v: "today",
+        l: "Today"
+    }, {
+        v: "week",
+        l: "Last 7 days"
+    }, {
+        v: "month",
+        l: "This month"
+    } ], ALLD) + "</select>" + '<select id="f-rec" onchange="setAllFlt(\'r\',this.value)">' + sel(recNames(), ALLR, "All recruiters") + "</select>" + '<label class="chk"><input type="checkbox"' + (ALLP ? " checked" : "") + " onchange=\"setAllFlt('p',this.checked)\"> Show parked</label>";
+    var h = '<div class="rail tight" id="all-stats" style="margin:0 0 16px"></div>' + searchBox(filters) + '<div class="card"><h2><span>All candidates — live stage <span class="mono" id="all-shown" style="text-transform:none;letter-spacing:0;color:var(--slate)"></span></span><button class="btn gold sm" onclick="mNewCand()">+ New Candidate</button></h2>' + '<div class="hscroll"><table style="min-width:1400px"><tr><th>S.No</th><th>Timestamp</th><th>Candidate</th><th>Phone</th><th>Position</th><th>Source</th><th>Routed To</th><th>Call Done</th><th>Status</th><th>Notes</th></tr>' + (rows.length ? rows.map(function(c, ix) {
+        var st = c.Status !== "Routed" ? "Not routed" : c.Stage || "New", tc = testChips(c);
+        return "<tr" + (isLate(c) ? ' class="late"' : "") + ' data-s="' + sKey(c) + '" data-st="' + esc(st) + '" data-u="' + esc(c.UUID) + '"><td class="mono">' + String(ix + 1).padStart(2, "0") + '</td><td class="mono" style="font-size:11px">' + esc(c["Created On"]) + ageChip(c) + "</td><td>" + nameLink(c) + '<div class="sub2">' + esc(c.City) + "</div>" + (isParked(c) ? '<div style="margin-top:3px">' + stageChip(c.Stage) + "</div>" : "") + (tc ? '<div style="margin-top:3px">' + tc + "</div>" : "") + "</td><td>" + phCell(c) + "</td><td>" + esc(c.Position) + "</td><td>" + esc(c.Source) + (c.Reference ? '<div class="sub2">' + esc(c.Reference) + "</div>" : "") + "</td>" + "<td>" + (c.Status === "Routed" ? '<span class="chip ok">FMS ' + esc(c.Lane) + " · " + esc(c.Recruiter || "—") + "</span>" : '<button class="btn sm" onclick="mRoute(' + jq(c.UUID) + ')">Route →</button>') + "</td>" + '<td style="white-space:nowrap">' + callTog(c) + "</td><td>" + callStSel(c) + "</td><td>" + noteBox(c) + "</td></tr>";
+    }).join("") : '<tr><td colspan="10" class="empty">No candidates yet.</td></tr>') + "</table></div></div>" + '<div class="card"><h2><span>Source performance</span><span class="sub2" style="text-transform:none;letter-spacing:0">follows the date &amp; recruiter filter</span></h2><div class="hscroll" id="src-perf"></div></div>';
+    $("#content").innerHTML = h;
+    updAllStats();
+    var fs = $("#f-stage");
+    fs.onchange = applyAllFlt;
+    applyAllFlt();
+}
+
+function callTog(c) {
+    var on = spoke(c);
+    return '<button class="btn sm ' + (on ? "green" : "red") + '" title="' + (on ? "Click to mark call NOT done" : "Click when the call is done — you will be asked for notes") + '" onclick="togCall(this,' + jq(c.UUID) + ')">' + (on ? "✓ Call Done" : "📞 Call Not Done") + "</button>";
+}
+
+function paintTog(b, on) {
+    b.className = "btn sm " + (on ? "green" : "red");
+    b.textContent = on ? "✓ Call Done" : "📞 Call Not Done";
+}
+
+function callStSel(c) {
+    return '<select class="stsel" onchange="setStatus(' + jq(c.UUID) + ',this.value)">' + sel(ALL_CALL_ST, curStatus(c), "— status —") + "</select>";
+}
+
+function noteBox(c) {
+    return '<input class="notebox" value="' + esc(c.Notes || "") + '" placeholder="Add note…" onkeydown="if(event.key===\'Enter\'){this.blur();}" onblur="saveNote(this,' + jq(c.UUID) + ')">';
+}
+
+function togCall(b, id) {
+    var c = cand(id);
+    if (!c) return;
+    if (!spoke(c)) return mCallNotes(id);
+    var f = {
+        "Call Done": "No"
+    };
+    if (callDone(c)) f["Next Type"] = "Call";
+    var old = {};
+    Object.keys(f).forEach(function(k) {
+        old[k] = c[k] || "";
+    });
+    Object.assign(c, f);
+    paintTog(b, false);
+    syncCd();
+    if (PREVIEW) {
+        toast("Preview only — not saved");
+        return;
+    }
+    f["Updated On"] = nowS();
+    setByUUID("Candidates", id, f).then(function() {
+        toast("↺ Call marked not done");
+        logIt("Call marked not done", c["Candidate ID"] + " · " + c["Candidate Name"]).catch(function() {});
+    }).catch(function(e) {
+        Object.assign(c, old);
+        paintTog(b, spoke(c));
+        syncCd();
+        toast("⚠ " + e.message);
+    });
+}
+
+function mCallNotes(id, preSt) {
+    var c = cand(id);
+    if (!c) return;
+    openModal('<h3>📞 Call done — update notes</h3><div class="sub">' + esc(c["Candidate ID"]) + " · " + esc(c["Candidate Name"]) + " · " + esc(c.Position) + "</div>" + '<label>Call notes *</label><textarea id="cn-notes" rows="4" placeholder="What was discussed? Interest, availability, current / expected CTC, next step…">' + esc(c.Notes || "") + "</textarea>" + '<label>Status</label><select id="cn-st">' + sel(ALL_CALL_ST, preSt || curStatus(c), "— set later —") + "</select>" + '<div class="note">Suitable → lead card opens for ① intro ② IQ ③ DISC · Not Suitable closes the lead (Parked). Saved to Notes + History.</div>' + '<div class="actions"><button class="btn ghost" onclick="closeModal();render()">Cancel</button><button class="btn green" onclick="doCallNotes(this,' + jq(id) + ')">Save notes &amp; proceed</button></div>');
+    setTimeout(function() {
+        var e = $("#cn-notes");
+        if (e) {
+            e.focus();
+            e.setSelectionRange(e.value.length, e.value.length);
+        }
+    }, 30);
+}
+
+function doCallNotes(b, id) {
+    var c = cand(id), notes = v("cn-notes"), st = v("cn-st"), t = nowS();
+    if (!c) return;
+    if (!notes) return showErr("Add the call notes to proceed.");
+    if (st === "Not Suitable" && !confirm("Not Suitable closes the lead → Parked. Continue?")) return;
+    var rmk = CALL_NOTE_TAG + notes;
+    var f = {
+        "Call Done": "Yes",
+        Notes: notes,
+        "Last Remarks": rmk + (st ? " · " + st : ""),
+        "Updated On": t
+    };
+    if (st) f["Call Status"] = st;
+    if (st === "Not Suitable") {
+        f.Stage = "Not Suitable";
+        f["Next Type"] = "";
+        f["Next Follow-up"] = "";
+    } else if (early(c)) f["Next Type"] = st || CALL_DONE;
+    var stg = f.Stage || c.Stage || "New";
+    run(b, async function() {
+        await setByUUID("Candidates", id, f);
+        await appendObj("Remarks", {
+            Timestamp: t,
+            "Candidate UUID": id,
+            "Candidate ID": c["Candidate ID"],
+            By: USER.name,
+            Stage: stg,
+            Remarks: rmk,
+            "Next Follow-up": ""
+        });
+        if (st) await appendObj("Remarks", {
+            Timestamp: t,
+            "Candidate UUID": id,
+            "Candidate ID": c["Candidate ID"],
+            By: USER.name,
+            Stage: stg,
+            Remarks: "Call done · " + st,
+            "Next Follow-up": ""
+        });
+        await logIt("Call done + notes", c["Candidate ID"] + " · " + c["Candidate Name"] + (st ? " · " + st : " · status pending") + " · " + notes);
+    }, st ? "✅ Call done · " + st : "🟢 Call done — notes saved, set the Status next", st === "Suitable" ? function() {
+        mLead(id);
+    } : null);
+}
+
+function saveNote(el, id) {
+    var c = cand(id);
+    if (!c) return;
+    var nv = String(el.value).trim();
+    if (nv === String(c.Notes || "")) return;
+    saveCol(id, "Notes", nv, function(o) {
+        el.value = o;
+    });
+}
+
+var SAVEQ = {};
+
+function saveCol(id, field, val, undo) {
+    var c = cand(id);
+    if (!c) return;
+    var old = c[field] || "";
+    if (String(old) === String(val)) return;
+    c[field] = val;
+    if (PREVIEW) {
+        toast("Preview only — not saved");
+        return;
+    }
+    var k = id + "|" + field, t = nowS(), f = {};
+    f[field] = val;
+    f["Updated On"] = t;
+    SAVEQ[k] = (SAVEQ[k] || Promise.resolve()).then(function() {
+        return setByUUID("Candidates", id, f).then(function() {
+            c["Updated On"] = t;
+            toast("✅ " + field + " saved");
+            logIt(field + " set", c["Candidate ID"] + " · " + c["Candidate Name"] + " · " + (val || "(cleared)")).catch(function() {});
+        }).catch(function(e) {
+            if (c[field] === val) {
+                c[field] = old;
+                if (undo) undo(old);
+            }
+            toast("⚠ " + e.message);
+        });
+    });
+}
+
+function ensureCandCols(hdr) {
+    if (PREVIEW || ensureCandCols._done) return;
+    hdr = hdr.map(function(x) {
+        return String(x).trim();
+    });
+    while (hdr.length && !hdr[hdr.length - 1]) hdr.pop();
+    var want = H["Candidates"], base = want.length - ALL_COLS.length - CTC_COLS.length;
+    if (want.every(function(h, i) {
+        return hdr[i] === h;
+    })) {
+        ensureCandCols._done = 1;
+        return;
+    }
+    if (hdr.length < base || hdr.length >= want.length || !want.slice(0, hdr.length).every(function(h, i) {
+        return hdr[i] === h;
+    })) return;
+    ensureCandCols._done = 1;
+    var miss = want.slice(hdr.length), at = hdr.length;
+    api("batch", {
+        ops: miss.map(function(h, j) {
+            return {
+                op: "set",
+                tab: "Candidates",
+                row: 1,
+                col: at + j + 1,
+                values: [ [ h ] ]
+            };
+        })
+    }).catch(function(e) {
+        ensureCandCols._done = 0;
+        toast("⚠ Could not add columns " + miss.join(" / ") + ": " + e.message);
+    });
+}
+
+function rLane() {
+    var n = VIEWARG, mine = !isAdmin();
+    setTitle(mine ? "My Candidates" : "Recruiter FMS " + n);
+    var all = mine ? C().filter(function(c) {
+        return c.Recruiter === USER.name;
+    }) : C().filter(function(c) {
+        return parseInt(c.Lane, 10) === n;
+    });
+    var rows = all.filter(isActive);
+    var sorted = rows.map(function(r, i) {
+        return {
+            r: r,
+            i: i
+        };
+    }).sort(function(a, b) {
+        var na = isNew(a.r) ? 1 : 0, nb = isNew(b.r) ? 1 : 0;
+        if (na !== nb) return nb - na;
+        var da = parseD(a.r["Next Follow-up"]) || new Date(864e13), db = parseD(b.r["Next Follow-up"]) || new Date(864e13);
+        return da - db;
+    }).map(function(x) {
+        return x.r;
+    });
+    var ivDone = rows.filter(firstIvDone).length;
+    var h = '<div class="rail" style="margin-bottom:14px">' + stop(all.length, "Total in lane", "") + stop(ivDone, "1st Interview Done", "") + stop(rows.length - ivDone, "New · 1st Interview Pending", "", "#B00020") + stop(all.filter(isClosing).length, "CTC / Joining", "") + stop(all.filter(function(c) {
+        return c.Stage === "Joined";
+    }).length, "Joined", "", "var(--green)") + "</div>" + searchBox() + '<div class="card"><h2>Active candidates <span class="mono">' + rows.length + '</span></h2><div class="hscroll"><table style="min-width:1300px"><tr><th>ID</th><th>Candidate</th><th>Phone</th><th>Position</th><th>Recruiter</th><th>Stage</th><th>Next Call / Interview</th><th>Steps</th><th>Last remarks</th><th>Call</th><th>Status</th><th></th></tr>' + (sorted.length ? sorted.map(function(c) {
+        var nw = isNew(c), wr = waitRound(c);
+        return '<tr data-s="' + sKey(c) + '"' + (nw ? ' style="background:rgba(176,0,32,.07)"' : "") + '><td class="mono">' + esc(c["Candidate ID"]) + "</td><td>" + nameLink(c) + (nw ? '<span class="newbadge">NEW</span>' : "") + '<div class="sub2">' + esc([ c.City, c["Experience (Yrs)"] ? c["Experience (Yrs)"] + " yrs" : "", c["Notice Period"] ? "NP " + c["Notice Period"] : "", c["Expected CTC"] ? "Exp " + pm(c["Expected CTC"]) : "" ].filter(Boolean).join(" · ")) + "</div>" + (wr ? '<div class="sub2" style="color:var(--blue)">⏳ waiting ' + esc(wr) + " · " + esc(planOf(wr).short) + "</div>" : "") + ageChip(c) + (c["Resume Link"] ? '<a class="sub2" href="' + esc(c["Resume Link"]) + '" target="_blank" rel="noopener">📄 Resume</a>' : "") + "</td><td>" + phCell(c) + "</td><td>" + esc(c.Position) + "</td><td>" + esc(c.Recruiter) + "</td><td>" + stageChip(c.Stage) + "</td>" + "<td>" + nextCell(c) + "</td><td>" + ivBadges(c) + '</td><td><span class="rmk" title="' + esc(c["Last Remarks"]) + '">' + esc(c["Last Remarks"] || "—") + "</span></td>" + '<td style="white-space:nowrap">' + callBtn(c) + "</td><td>" + statusCell(c) + "</td>" + '<td style="white-space:nowrap"><button class="btn sm ghost" title="History" onclick="mHist(' + jq(c.UUID) + ')">🗂</button>' + (isAdmin() ? ' <button class="btn sm ghost" title="Edit" onclick="mEdit(' + jq(c.UUID) + ')">✎</button> <button class="btn sm ghost" style="color:var(--red)" title="Delete" onclick="mDel(' + jq(c.UUID) + ')">🗑</button>' : "") + "</td></tr>";
+    }).join("") : '<tr><td colspan="12" class="empty">No active candidates in this lane.</td></tr>') + "</table></div></div>";
+    $("#content").innerHTML = h;
+}
+
+function rInterviews() {
+    setTitle("Interviews");
+    var ids = {};
+    myC().forEach(function(c) {
+        ids[c.UUID] = 1;
+    });
+    var iv = I().filter(function(i) {
+        return ids[i["Candidate UUID"]] && isRoundIv(i);
+    });
+    var up = iv.filter(function(i) {
+        return i.Status === "Scheduled";
+    }).sort(function(a, b) {
+        return (parseD(a["Scheduled On"]) || 0) - (parseD(b["Scheduled On"]) || 0);
+    });
+    var past = iv.filter(function(i) {
+        return i.Status !== "Scheduled";
+    }).sort(function(a, b) {
+        return (parseD(b["Scheduled On"]) || 0) - (parseD(a["Scheduled On"]) || 0);
+    });
+    function tbl(list, empty, act) {
+        return '<div class="hscroll"><table style="min-width:900px"><tr><th>When</th><th>Candidate</th><th>Round</th><th>Mode / venue</th><th>Interviewer</th><th>Status</th><th>Result</th><th>Feedback</th><th></th></tr>' + (list.length ? list.map(function(i) {
+            var c = cand(i["Candidate UUID"]) || {};
+            return '<tr data-s="' + esc((i["Candidate Name"] + " " + i.Interviewer + " " + i.Round + " " + i.Mode).toLowerCase()) + '"><td>' + dueChip(i["Scheduled On"]) + "</td><td>" + (c.UUID ? nameLink(c) : "<b>" + esc(i["Candidate Name"]) + "</b>") + '<div class="sub2">' + esc(c.Position || "") + '</div></td><td class="mono">' + esc(i.Round) + "</td><td>" + esc(i.Mode) + "</td><td>" + esc(i.Interviewer) + "</td><td>" + esc(i.Status) + "</td><td>" + resChip(i.Result) + (i.Rating ? ' <span class="mono sub2">' + esc(i.Rating) + "/5</span>" : "") + '</td><td><span class="rmk" title="' + esc(i.Feedback) + '">' + esc(i.Feedback || "") + "</span></td><td>" + (c.UUID ? '<button class="btn sm' + (act ? "" : " ghost") + '" onclick="mLead(' + jq(c.UUID) + "," + jq(i.Round) + ')">' + (act ? "Open card" : "✎") + "</button>" : "") + "</td></tr>";
+        }).join("") : '<tr><td colspan="9" class="empty">' + empty + "</td></tr>") + "</table></div>";
+    }
+    $("#content").innerHTML = searchBox() + '<div class="card"><h2>Upcoming <span class="mono">' + up.length + "</span></h2>" + tbl(up, "No interviews scheduled.", true) + '</div><div class="card"><h2>Completed / closed <span class="mono">' + past.length + "</span></h2>" + tbl(past, "Nothing yet.", false) + "</div>";
+}
+
+function simpleList(title, rows, btns) {
+    setTitle(title);
+    $("#content").innerHTML = searchBox() + '<div class="card"><h2>' + esc(title) + ' <span class="mono">' + rows.length + '</span></h2><div class="hscroll"><table style="min-width:950px"><tr><th>ID</th><th>Candidate</th><th>Phone</th><th>Position</th><th>Recruiter</th><th>Stage</th><th>Next</th><th>Last remarks</th><th></th></tr>' + (rows.length ? rows.map(function(c) {
+        return '<tr data-s="' + sKey(c) + '"><td class="mono">' + esc(c["Candidate ID"]) + "</td><td>" + nameLink(c) + '<div class="sub2">' + esc(c.City) + "</div></td><td>" + phCell(c) + "</td><td>" + esc(c.Position) + "</td><td>" + esc(c.Recruiter) + "</td><td>" + stageChip(c.Stage) + "</td><td>" + nextCell(c) + '</td><td><span class="rmk" title="' + esc(c["Last Remarks"]) + '">' + esc(c["Last Remarks"] || "") + '</span></td><td style="white-space:nowrap">' + btns(c) + "</td></tr>";
+    }).join("") : '<tr><td colspan="9" class="empty">Nothing here.</td></tr>') + "</table></div></div>";
+}
+
+function rOffers() {
+    simpleList("CTC & Joining", myC().filter(isClosing), function(c) {
+        return '<button class="btn sm gold" onclick="mLead(' + jq(c.UUID) + ')">Open card</button> <button class="btn sm ghost" onclick="mHist(' + jq(c.UUID) + ')">🗂</button>';
+    });
+}
+
+function rJoined() {
+    simpleList("Joined", myC().filter(function(c) {
+        return c.Stage === "Joined";
+    }), function(c) {
+        return '<button class="btn sm ghost" onclick="mHist(' + jq(c.UUID) + ')">🗂</button>';
+    });
+}
+
+function expRows() {
+    return (DB[EXP_TAB] || []).slice().reverse();
+}
+
+function expTotal() {
+    return (DB[EXP_TAB] || []).reduce(function(s, x) {
+        var n = parseFloat(String(x.Amount || "").replace(/[^\d.]/g, ""));
+        return s + (isNaN(n) ? 0 : n);
+    }, 0);
+}
+
+function rExp() {
+    setTitle("Recruitment Expenses");
+    var rows = expRows(), tot = expTotal();
+    $("#content").innerHTML = '<div class="card" style="border-left:5px solid var(--marigold)"><div style="display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px 18px;flex-wrap:wrap">' + '<div><div style="font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--slate)">Total recruitment expenses</div>' + '<div style="font-family:var(--mono);font-size:40px;font-weight:600;line-height:1.15;margin-top:4px">' + (inr(tot) || "₹0") + "</div>" + '<div class="sub2">' + rows.length + " entr" + (rows.length === 1 ? "y" : "ies") + "</div></div>" + '<button class="btn gold" onclick="mExp()">+ New Entry</button></div></div>' + searchBox() + '<div class="card"><h2>All entries <span class="mono">' + rows.length + '</span></h2><div class="hscroll"><table style="min-width:680px"><tr><th>S.No</th><th>Date</th><th>Amount</th><th>Invoice</th><th>Added By</th><th></th></tr>' + (rows.length ? rows.map(function(x, ix) {
+        return '<tr data-s="' + esc([ x.Date, x.Amount, x["Invoice Name"], x["Added By"] ].join(" ").toLowerCase()) + '"><td class="mono">' + String(ix + 1).padStart(2, "0") + '</td><td class="mono">' + esc(x.Date) + '</td><td class="mono" style="font-weight:600">' + esc(inr(x.Amount) || x.Amount) + "</td>" + "<td>" + (x["Invoice Link"] ? '<a href="' + esc(x["Invoice Link"]) + '" target="_blank" rel="noopener">📄 ' + esc(x["Invoice Name"] || "Open invoice") + "</a>" : '<span class="sub2">—</span>') + "</td><td>" + esc(x["Added By"]) + '</td><td><button class="btn sm ghost" style="color:var(--red)" title="Delete → Recycle Bin" onclick="mExpDel(' + jq(x.UUID) + ')">🗑</button></td></tr>';
+    }).join("") : '<tr><td colspan="6" class="empty">No expenses yet — click + New Entry.</td></tr>') + "</table></div></div>";
+}
+
+function mExp() {
+    openModal('<h3>+ New Expense Entry</h3><div class="sub">Date & time are filled automatically</div>' + '<label>Amount (₹) *</label><input id="x-amt" type="number" min="0" step="1" inputmode="numeric" placeholder="e.g. 2500" oninput="var h=document.getElementById(\'x-amt-h\'); if(h) h.textContent=this.value?inr(this.value):\'\';"><div class="hint" id="x-amt-h"></div>' + '<label>Invoice link (optional)</label><input id="x-inv" placeholder="Paste a link to the invoice"><label>Invoice name / note</label><input id="x-invn" placeholder="e.g. Naukri ad — March">' + '<div class="actions"><button class="btn ghost" onclick="closeModal()">Cancel</button><button class="btn gold" onclick="doExp(this)">Save entry</button></div>');
+    setTimeout(function() {
+        var e = $("#x-amt");
+        if (e) e.focus();
+    }, 30);
+}
+
+function doExp(b) {
+    var amt = v("x-amt"), link = v("x-inv"), nm = v("x-invn");
+    if (!amt || !(parseFloat(amt) > 0)) return showErr("Enter the amount.");
+    if (link && !/^https?:\/\/\S+$/i.test(link)) return showErr("Invoice link must start with https://");
+    var t = nowS(), obj = {
+        UUID: uuid(),
+        Date: t,
+        Amount: amt,
+        "Invoice Link": link,
+        "Invoice Name": nm || (link ? "Invoice" : ""),
+        "Added By": USER.name
+    };
+    run(b, async function() {
+        await api("addTab", {
+            tab: EXP_TAB,
+            headers: H[EXP_TAB]
+        });
+        await appendObj(EXP_TAB, obj);
+        await logIt("Recruitment expense added", inr(amt) + (nm ? " · " + nm : ""));
+    }, "✅ Expense saved — " + inr(amt));
+}
+
+function mExpDel(id) {
+    var x = (DB[EXP_TAB] || []).filter(function(r) {
+        return r.UUID === id;
+    })[0];
+    if (!x) return;
+    openModal('<h3>🗑 Delete expense entry</h3><div class="sub">' + esc(x.Date) + " · " + esc(inr(x.Amount) || x.Amount) + " · " + esc(x["Invoice Name"] || "") + "</div>" + '<div class="note">Entry is moved to the Recycle Bin and can be restored by an admin. The invoice link is kept with it.</div>' + '<label>Reason *</label><textarea id="xd-why" rows="2" placeholder="e.g. wrong amount / duplicate entry"></textarea>' + '<div class="actions"><button class="btn ghost" onclick="closeModal()">Cancel</button><button class="btn danger" onclick="doExpDel(this,' + jq(id) + ')">Delete → Recycle Bin</button></div>');
+}
+
+function doExpDel(b, id) {
+    var x = (DB[EXP_TAB] || []).filter(function(r) {
+        return r.UUID === id;
+    })[0], why = v("xd-why");
+    if (!x) return;
+    if (!why) return showErr("Reason is required.");
+    run(b, async function() {
+        await api("del", {
+            tab: EXP_TAB,
+            by: {
+                col: "UUID",
+                value: id
+            },
+            actor: USER.name
+        });
+        await logIt("Recruitment expense deleted → Recycle Bin", inr(x.Amount) + " · " + (x["Invoice Name"] || "") + " — " + why);
+    }, "🗑 Expense moved to Recycle Bin");
+}
+
+function rParked() {
+    simpleList("Parked / Rejected", myC().filter(function(c) {
+        return PARK.indexOf(c.Stage) >= 0;
+    }), function(c) {
+        return '<button class="btn sm" onclick="mRevive(' + jq(c.UUID) + ')">↺ Revive</button> <button class="btn sm ghost" onclick="mHist(' + jq(c.UUID) + ')">🗂</button>';
+    });
+}
+
+function rRecruiters() {
+    setTitle("Recruiters");
+    var rs = DB["Recruiters"] || [];
+    $("#content").innerHTML = '<div class="card"><h2>Recruiters & lanes <button class="btn gold sm" onclick="mRec()">+ Add recruiter</button></h2><table><tr><th>Name</th><th>Phone</th><th>Lane</th><th>Active</th><th>Active candidates</th></tr>' + (rs.length ? rs.map(function(r) {
+        return "<tr><td><b>" + esc(r.Name) + "</b></td><td>" + esc(maskPh(r.Phone)) + '</td><td class="mono">' + esc(r.Lane) + "</td><td>" + (String(r.Active).toLowerCase() === "no" ? '<span class="chip bad">No</span>' : '<span class="chip ok">Yes</span>') + '</td><td class="mono">' + C().filter(function(c) {
+            return c.Recruiter === r.Name && isActive(c);
+        }).length + "</td></tr>";
+    }).join("") : '<tr><td colspan="5" class="empty">No recruiters yet.</td></tr>') + '</table></div><div class="note">Name must match the person\'s Full Name in Team Members — that is how their “My Candidates” lane is found. To deactivate, set Active = No in the sheet.</div>';
+}
+
+function rBin() {
+    setTitle("Recycle Bin");
+    var b = (DB["Recycle Bin"] || []).filter(function(x) {
+        return !x["Restored On"];
+    }).slice().reverse();
+    $("#content").innerHTML = '<div class="card"><h2>Deleted records <span class="mono">' + b.length + "</span></h2><table><tr><th>Deleted On</th><th>By</th><th>From</th><th>Record</th><th></th></tr>" + (b.length ? b.map(function(x) {
+        var o = {};
+        try {
+            o = JSON.parse(x["Row JSON"]);
+        } catch (e) {}
+        return '<tr><td class="mono">' + esc(x["Deleted On"]) + "</td><td>" + esc(x["Deleted By"]) + "</td><td>" + esc(x["Source Tab"]) + "</td><td><b>" + esc(o["Candidate Name"] || o.Name || "") + '</b> <span class="mono sub2">' + esc(o["Candidate ID"] || "") + '</span></td><td><button class="btn sm" onclick="doRestore(this,' + x._row + ')">↺ Restore</button></td></tr>';
+    }).join("") : '<tr><td colspan="5" class="empty">Recycle Bin is empty.</td></tr>') + "</table></div>";
+}
+
+function rLog() {
+    setTitle("Activity Log");
+    var l = (DB["Activity Log"] || []).slice().reverse().slice(0, 300);
+    $("#content").innerHTML = searchBox() + '<div class="card"><h2>Last 300 actions</h2><table><tr><th>When</th><th>Who</th><th>Action</th><th>Details</th></tr>' + (l.length ? l.map(function(x) {
+        return '<tr data-s="' + esc((x.Who + " " + x.Action + " " + x.Details).toLowerCase()) + '"><td class="mono" style="white-space:nowrap">' + esc(x.Timestamp) + "</td><td>" + esc(x.Who) + "</td><td>" + esc(x.Action) + '</td><td class="sub2">' + esc(x.Details) + "</td></tr>";
+    }).join("") : '<tr><td colspan="4" class="empty">No activity yet.</td></tr>') + "</table></div>";
+}
+
+function openModal(h, wide) {
+    var m = $("#modal");
+    m.className = "modal" + (wide ? " wide" : "");
+    m.innerHTML = h + '<div class="err" id="m-err"></div>';
+    $("#veil").classList.add("open");
+    m.scrollTop = 0;
+}
+
+function closeModal() {
+    $("#veil").classList.remove("open");
+}
+
+function v(id) {
+    var e = document.getElementById(id);
+    return e ? String(e.value).trim() : "";
+}
+
+function rv(name) {
+    var e = document.querySelector('input[name="' + name + '"]:checked');
+    return e ? e.value : "";
+}
+
+function showErr(m) {
+    var e = $("#m-err");
+    e.textContent = m;
+    e.style.display = "block";
+    var md = $("#modal");
+    if (md) md.scrollTop = md.scrollHeight;
+}
+
+function routeOpts() {
+    return [ {
+        v: "",
+        l: "Don't route yet"
+    } ].concat(lanes().map(function(n) {
+        return {
+            v: "L" + n,
+            l: "Recruiter FMS " + n + " (auto recruiter)"
+        };
+    }), R().map(function(r) {
+        return {
+            v: "R" + r.Name,
+            l: r.Name + " — FMS " + r.Lane
+        };
+    }));
+}
+
+function resolveRoute(val) {
+    if (!val) return null;
+    if (val[0] === "L") {
+        var n = +val.slice(1);
+        return {
+            lane: n,
+            rec: pickRecruiter(n)
+        };
+    }
+    var nm = val.slice(1), r = R().filter(function(x) {
+        return x.Name === nm;
+    })[0];
+    return {
+        lane: r ? parseInt(r.Lane, 10) : 1,
+        rec: nm
+    };
+}
+
+function mNewCand() {
+    var defRoute = isAdmin() ? R().length ? "L" + lanes()[0] : "" : R().some(function(r) {
+        return r.Name === USER.name;
+    }) ? "R" + USER.name : "";
+    openModal('<h3>+ New Candidate</h3><div class="sub">Lands in All Candidates · routed candidates show as NEW until their 1st interview is done · rounds, CTC & joining are handled from the lead card (click the name)</div>' + '<div class="grid2"><div><label>Candidate name *</label><input id="n-name"></div><div><label>Phone *</label><input id="n-phone" type="tel" inputmode="numeric" placeholder="10-digit"></div>' + '<div><label>Email</label><input id="n-email" type="email"></div><div><label>City</label><input id="n-city"></div>' + "<div><label>Position *</label>" + combo("n-pos", POSITIONS, "Position", "") + "</div><div><label>Source *</label>" + combo("n-src", SOURCES, "Source", "") + "</div></div>" + '<label>Referred by / consultant</label><input id="n-ref">' + '<label>Resume link</label><input id="n-cvf" type="file" style="display:none"><input id="n-cv" placeholder="Paste a link to the resume (optional)">' + '<label>Route to</label><select id="n-route">' + sel(routeOpts(), defRoute) + "</select>" + '<div class="actions"><button class="btn ghost" onclick="closeModal()">Cancel</button><button class="btn gold" onclick="doNewCand(this)">Save candidate</button></div>');
+    setTimeout(function() {
+        var e = $("#n-name");
+        if (e) e.focus();
+    }, 30);
+}
+
+function doNewCand(b) {
+    var name = v("n-name"), ph = digits(v("n-phone"));
+    if (!name) return showErr("Candidate name is required.");
+    if (ph.length !== 10) return showErr("Enter a valid 10-digit phone number.");
+    if (!v("n-pos") || !v("n-src")) return showErr("Position and Source are required (pick from list or type).");
+    var dup = C().filter(function(c) {
+        return digits(c.Phone) === ph;
+    })[0];
+    if (dup && !b.dataset.force) {
+        b.dataset.force = "1";
+        return showErr("⚠ This phone already exists: " + dup["Candidate ID"] + " · " + dup["Candidate Name"] + " (" + (dup.Stage || "New") + "). Click Save again to add anyway.");
+    }
+    var cvf = $("#n-cvf"), file = cvf && cvf.files && cvf.files[0];
+    if (file && file.size > 5 * 1024 * 1024) return showErr("Resume file too large — max 5 MB.");
+    var rt = resolveRoute(v("n-route")), t = nowS();
+    var obj = {
+        UUID: uuid(),
+        "Candidate ID": nextCandId(),
+        "Created On": t,
+        "Candidate Name": name,
+        Phone: ph,
+        Email: v("n-email"),
+        City: v("n-city"),
+        Position: v("n-pos"),
+        Source: v("n-src"),
+        Reference: v("n-ref"),
+        "Experience (Yrs)": "",
+        "Current CTC": "",
+        "Expected CTC": "",
+        "Notice Period": "",
+        "Resume Link": v("n-cv"),
+        Status: rt ? "Routed" : "Unrouted",
+        Lane: rt ? rt.lane : "",
+        Recruiter: rt ? rt.rec : "",
+        "Routed On": rt ? t : "",
+        Stage: "New",
+        "Next Follow-up": rt ? addH(2) : "",
+        "Next Type": rt ? "Call" : "",
+        "Last Remarks": "",
+        "Updated On": t,
+        "Entered By": USER.name
+    };
+    run(b, async function() {
+        if (file) {
+            b.textContent = "Uploading resume…";
+            try {
+                obj["Resume Link"] = await uploadFile(file, obj["Candidate ID"] + " - " + name);
+            } finally {
+                b.textContent = "Save candidate";
+            }
+        }
+        await appendObj("Candidates", obj);
+        await logIt("New candidate", obj["Candidate ID"] + " · " + name + " · " + obj.Position + (rt ? " → FMS " + rt.lane + " / " + (rt.rec || "unassigned") : " (not routed)"));
+    }, "✅ Candidate saved" + (rt ? " → FMS " + rt.lane + (rt.rec ? " · " + rt.rec : "") : ""));
+}
+
+function setStatus(id, out) {
+    var c = cand(id);
+    if (!c) return;
+    if (!out) {
+        saveCol(id, "Call Status", "");
+        return;
+    }
+    if (!spoke(c)) return mCallNotes(id, out);
+    if (out === "Not Suitable") return mNotSuitable(id);
+    var t = nowS(), note = "Call done · " + out, f = {
+        "Call Status": out,
+        "Last Remarks": note,
+        "Updated On": t
+    };
+    if (early(c)) f["Next Type"] = out;
+    run(null, async function() {
+        await setByUUID("Candidates", id, f);
+        await appendObj("Remarks", {
+            Timestamp: t,
+            "Candidate UUID": id,
+            "Candidate ID": c["Candidate ID"],
+            By: USER.name,
+            Stage: c.Stage || "New",
+            Remarks: note,
+            "Next Follow-up": ""
+        });
+        await logIt("Status set", c["Candidate ID"] + " · " + c["Candidate Name"] + " · " + out);
+    }, out === "Suitable" ? "✅ Suitable — send ① intro ② IQ ③ DISC from the lead card" : "✅ " + out + " — click the name to set next step", out === "Suitable" ? function() {
+        mLead(id);
+    } : null);
+}
+
+function mNotSuitable(id) {
+    var c = cand(id);
+    openModal('<h3>Not Suitable — close lead?</h3><div class="sub">' + esc(c["Candidate ID"]) + " · " + esc(c["Candidate Name"]) + " · " + esc(c.Position) + "</div>" + '<div class="note" style="color:var(--red);margin-top:12px">Lead will be closed → Parked as “Not Suitable”. No next step.</div>' + '<label>Remarks</label><textarea id="ns-rmk" rows="2" placeholder="Optional — why not suitable?"></textarea>' + '<div class="actions"><button class="btn ghost" onclick="closeModal();render()">Cancel</button><button class="btn danger" onclick="doNotSuitable(this,' + jq(id) + ')">Close lead</button></div>');
+}
+
+function doNotSuitable(b, id) {
+    var c = cand(id), rmk = v("ns-rmk"), t = nowS(), note = "Call done · Not Suitable" + (rmk ? ": " + rmk : "");
+    run(b, async function() {
+        await setByUUID("Candidates", id, {
+            Stage: "Not Suitable",
+            "Call Status": "Not Suitable",
+            "Last Remarks": note,
+            "Next Follow-up": "",
+            "Next Type": "",
+            "Updated On": t
+        });
+        await appendObj("Remarks", {
+            Timestamp: t,
+            "Candidate UUID": id,
+            "Candidate ID": c["Candidate ID"],
+            By: USER.name,
+            Stage: "Not Suitable",
+            Remarks: note,
+            "Next Follow-up": ""
+        });
+        await logIt("Status set", c["Candidate ID"] + " · " + c["Candidate Name"] + " · Not Suitable → closed");
+    }, "🔒 Not suitable — lead closed");
+}
+
+function secBox(n, title, who, badge, inner, cls, anchor) {
+    return '<div class="sec ' + (cls || "") + '"' + (anchor ? ' id="sec-' + anchor + '"' : "") + '><h4><span><span class="num">' + (String(cls).indexOf("done") >= 0 ? "✓" : n) + "</span>" + esc(title) + (who ? ' <span class="sub2">· ' + esc(who) + "</span>" : "") + "</span>" + badge + '</h4><div class="in">' + inner + "</div></div>";
+}
+
+function stepBadge(i, locked) {
+    if (locked) return '<span class="chip up">🔒 Locked</span>';
+    if (!i) return '<span class="chip up">Open</span>';
+    if (i.Status === "Done") return resChip(i.Result || "Done");
+    return '<span class="chip today">Scheduled ' + esc(i["Scheduled On"] || "") + "</span>";
+}
+
+function ctcAmt(i) {
+    var m = String(i && i.Feedback || "").match(/Final CTC:\s*₹?\s*([\d.,]+)/);
+    return m ? m[1].replace(/,/g, "") : "";
+}
+
+function ctcJoin(i) {
+    var m = String(i && i.Feedback || "").match(/Joining (\d{2}\/\d{2}\/\d{4})/);
+    return m ? m[1] + " 10:00" : "";
+}
+
+function ctcNotes(i) {
+    return String(i && i.Feedback || "").replace(/^Final CTC:\s*₹?\s*[\d.,]+\s*(LPA|\/month|\/mo)?/, "").replace(/·\s*Agreed on [\d\/]+\s*/, "").replace(/·\s*Joining [\d\/]+\s*/, "").replace(/^\s*·\s*/, "").trim();
+}
+
+function actBar(c) {
+    return '<div class="actbar"><div class="lbl" style="display:flex;justify-content:space-between;align-items:center">' + (isSuitable(c) ? "Suitable · " : "") + 'quick actions <button class="btn sm ghost" style="font-size:10.5px;padding:2px 8px" onclick="refreshTests(' + jq(c.UUID) + ')">🔄 Refresh scores</button></div>' + ACTIONS.map(function(a) {
+        var s = sentAt(c, a.tag), res = testResult(c, a);
+        var status = res ? scoreHtml(res) : s ? '<span class="chip ok">✓ Sent ' + esc(s) + "</span>" + (a.tab ? ' <span class="chip today">⏳ Awaiting result</span>' : "") : '<span class="chip up">Not sent yet</span>';
+        var nr = nrOn(c, a.k);
+        return '<div class="actrow"><button class="btn sm ' + (s || res || nr ? "green" : "red") + '" onclick="sendWA(' + jq(c.UUID) + "," + jq(a.k) + ')"><span class="num">' + a.n + "</span>" + (s ? "↻ Resend " : "📤 Send ") + esc(a.label) + "</button>" + (nr ? nrChip(nr) : status) + nrBtn(c, a.k, nr) + "</div>";
+    }).join("") + MARKS.map(function(a) {
+        var s = markOn(c, a), nr = nrOn(c, a.k), row;
+        row = '<div class="actrow"><button class="btn sm ' + (s || nr ? "green" : "red") + '" title="Click to toggle done / not done" onclick="markDone(' + jq(c.UUID) + "," + jq(a.k) + ')"><span class="num">' + a.n + "</span>" + (s || nr ? "✓ " : "☐ ") + esc(a.label) + "</button>" + (nr ? nrChip(nr) : s ? '<span class="chip ok">✓ Done ' + esc(s) + "</span>" : '<span class="chip bad">Not done</span>') + nrBtn(c, a.k, nr) + "</div>";
+        return row;
+    }).join("") + vLinkRow(c) + (c.Email ? "" : '<div class="sub2" style="margin-top:4px">ℹ No email on file — tests will pre-fill mobile only.</div>') + "</div>";
+}
+
+function mLead(id, focus) {
+    var c = cand(id);
+    if (!c) return;
+    var out = pendingOut(c), ls = curStatus(c), np = c["Notice Period"] || "", npOpts = NOTICE.indexOf(np) < 0 && np ? NOTICE.concat([ np ]) : NOTICE, opened = nowS();
+    var h = '<div id="lead-' + esc(id) + '"></div><h3>' + esc(c["Candidate Name"]) + '</h3><div class="sub">' + esc(c["Candidate ID"]) + " · " + esc(c.Position) + " · " + esc(c.Source) + (c.Reference ? " (" + esc(c.Reference) + ")" : "") + " · " + esc(c.City || "") + "</div>" + actBar(c) + '<div class="kv"><div>Stage: ' + stageChip(c.Stage) + "</div><div>Call status: " + (out ? outChip(out) : ls ? outChip(ls) : '<span class="sub2">—</span>') + "</div>" + "<div>Recruiter: <b>" + esc(c.Recruiter || "—") + "</b></div><div>Phone: " + phCell(c) + "</div>" + "<div>CTC: <b>" + pm(c["Current CTC"]) + "</b> → <b>" + pm(c["Expected CTC"]) + "</b></div><div>" + (c["Resume Link"] ? '<a href="' + esc(c["Resume Link"]) + '" target="_blank" rel="noopener">📄 Resume</a>' : '<span class="sub2">No resume</span>') + "</div>" + "<div>Next: " + nextCell(c) + "</div><div>Call: " + (spoke(c) ? '<span class="chip ok">✓ Done</span>' : '<button class="btn sm red" onclick="mCallNotes(' + jq(id) + ')">📞 Call Not Done</button>') + "</div></div>" + (c.Notes ? '<div class="note">📝 Notes: ' + esc(c.Notes) + "</div>" : "") + (c["Last Remarks"] ? '<div class="note">Last: ' + esc(c["Last Remarks"]) + "</div>" : "");
+    if (out === "Not Responding") {
+        h += '<div class="stepbox"><b style="font-size:13px">Not responding — call again</b><div class="grid2"><div><label>Call again at *</label><input id="fu-when" type="datetime-local" value="' + toInput(addH(4)) + '"></div><div><label>Remarks</label><input id="fu-rmk" placeholder="Optional"></div></div>' + '<input type="hidden" id="fu-type" value="Call"><div style="display:flex;justify-content:flex-end;margin-top:10px"><button class="btn gold sm" onclick="doFollow(this,' + jq(id) + ')">Save call-back</button></div></div>';
+    } else if ((out === "Suitable" || out === "On Stand By") && !focus) {
+        h += '<div class="stepbox"><b style="font-size:13px">' + esc(out) + ' — book Round 1 below, or set a quick follow-up</b><div class="grid3"><div><label>Follow-up</label><select id="fu-type">' + sel(FOLLOW_TYPES, "Call") + '</select></div><div><label>At</label><input id="fu-when" type="datetime-local" value="' + toInput(addH(24)) + '"></div><div><label>Remarks</label><input id="fu-rmk" placeholder="Optional"></div></div>' + '<div style="display:flex;justify-content:flex-end;margin-top:10px"><button class="btn ghost sm" onclick="doFollow(this,' + jq(id) + ')">Save follow-up</button></div></div>';
+    } else if (callDone(c)) {
+        h += '<div class="note" style="margin-top:10px">Call done — set the <b>Status</b> in the row first.</div>';
+    }
+    var prevOk = true;
+    ROUND_PLAN.forEach(function(p, ix) {
+        var i = ivRound(id, p.r), locked = !prevOk, k = p.r, inner = "";
+        if (locked) {
+            inner = '<div class="note">Unlocks after ' + esc(ROUND_PLAN[ix - 1].t) + " is Selected.</div>";
+        } else {
+            inner = '<div class="grid3"><div><label>Date & time *</label><input id="' + k + '-when" type="datetime-local" value="' + toInput(i ? i["Scheduled On"] : opened) + '"><div class="hint">' + (i ? "saved" : "⏱ auto-captured now") + "</div></div>" + "<div><label>Mode / venue *</label>" + modeCombo(k + "-mode", i ? i.Mode : MODES[0]) + "</div>" + '<div><label>Interviewer</label><input id="' + k + '-who" value="' + esc(i && i.Interviewer ? i.Interviewer : p.who) + '"></div></div>' + '<div class="grid3"><div><label>Result</label><select id="' + k + '-res">' + sel([ "Selected", "Hold", "Rejected" ], i && i.Result === "Next Round" ? "Selected" : i ? i.Result : "", "— schedule only —") + "</select></div>" + '<div><label>Rating (1-5)</label><select id="' + k + '-rt">' + sel([ "1", "2", "3", "4", "5" ], i ? i.Rating : "", "—") + "</select></div><div></div></div>" + (k === "R1" ? '<div class="grid2"><div><label>Experience (yrs)</label><input id="R1-exp" type="number" min="0" step="0.5" value="' + esc(c["Experience (Yrs)"]) + '"></div><div><label>Notice period</label><select id="R1-np">' + sel(npOpts, np, "—") + "</select></div>" + "<div>" + ctcInput("R1-cctc", c["Current CTC"], "Current CTC (₹ / month)") + "</div><div>" + ctcInput("R1-ectc", c["Expected CTC"], "Expected CTC (₹ / month)") + "</div></div>" : "") + '<label>Feedback</label><textarea id="' + k + '-fb" rows="2" placeholder="Optional — how did it go?">' + esc(i ? i.Feedback : "") + "</textarea>" + '<div class="row-act">' + (k === "R1" ? function() {
+                var on = r1On(c);
+                return (on ? '<span class="chip ok" style="align-self:center">✓ Done ' + esc(on) + "</span>" : "") + '<button class="btn sm ' + (on ? "green" : "red") + '" title="' + (on ? "Click to mark Round 1 NOT done" : "Saves Round 1 details and marks the interview done") + '" onclick="r1Click(this,' + jq(id) + "," + jq(focus || "") + ')">' + (on ? "✓ Round 1" : "Round 1") + "</button>";
+            }() : '<button class="btn gold sm" onclick="doRound(this,' + jq(id) + "," + jq(k) + "," + jq(focus || "") + ')">Save ' + esc(p.t) + "</button>") + "</div>";
+        }
+        h += secBox(ix + 1, p.t, i && i.Interviewer || p.who, stepBadge(i, locked), inner, (locked ? "locked" : passed(i) ? "done" : "") + (focus === k ? " focus" : ""), k);
+        prevOk = passed(i);
+    });
+    var ci = ivRound(id, "CTC"), cLocked = !prevOk, ctcInner, jiPrev = ivRound(id, "Joining");
+    var joinDef = jiPrev && jiPrev["Scheduled On"] || ctcJoin(ci) || addH(24 * 7);
+    if (cLocked) ctcInner = '<div class="note">Unlocks after Round 3 is Selected.</div>'; else ctcInner = '<div class="grid3"><div>' + ctcInput("ctc-amt", ctcAmt(ci) || c["Expected CTC"] || "", "Final CTC (₹ / month) *") + "</div>" + '<div><label>Outcome</label><select id="ctc-res" onchange="ctcToggle()">' + sel([ "Agreed", "Hold", "Not Agreed" ], ci ? ci.Result : "", "— in discussion —") + "</select></div>" + '<div><label>Discussed / agreed on *</label><input id="ctc-agree" type="date" value="' + esc(toDateIn(ci ? ci["Scheduled On"] : opened)) + '"><div class="hint">' + (ci ? "saved" : "⏱ auto-captured today") + "</div></div></div>" + '<div id="ctc-jbox" style="display:' + (ci && ci.Result === "Agreed" ? "block" : "none") + '"><div class="grid2"><div><label>Joining date *</label><input id="ctc-join" type="date" value="' + esc(toDateIn(joinDef)) + '"></div><div></div></div></div>' + '<label>Notes</label><textarea id="ctc-notes" rows="2" placeholder="Optional — fixed / incentives / conditions…">' + esc(ctcNotes(ci)) + "</textarea>" + '<div class="row-act"><button class="btn gold sm" onclick="doCTC(this,' + jq(id) + ')">Save CTC</button></div>';
+    h += secBox(4, "CTC discussion", ci && ctcAmt(ci) ? "Final " + pm(ctcAmt(ci)) + (ci.Result === "Agreed" ? " · agreed " + dOnly(ci["Scheduled On"]) : "") : "", stepBadge(ci, cLocked), ctcInner, cLocked ? "locked" : passed(ci) ? "done" : "");
+    prevOk = passed(ci);
+    var ji = ivRound(id, "Joining"), jLocked = !prevOk, jDone = ji && ji.Status === "Done", jInner, jBadge;
+    if (jLocked) {
+        jInner = '<div class="note">Unlocks after CTC is Agreed (with joining date).</div>';
+        jBadge = '<span class="chip up">🔒 Locked</span>';
+    } else if (jDone && ji.Result === "Joined") {
+        jInner = '<div class="note" style="color:var(--green);font-weight:600">✅ Joined on ' + esc(dOnly(ji["Scheduled On"])) + " — lead done.</div>";
+        jBadge = '<span class="chip ok">✅ Joined</span>';
+    } else if (jDone) {
+        jInner = '<div class="note" style="color:var(--red);font-weight:600">❌ Did not join (' + esc(ji.Feedback || "dropped") + ").</div>";
+        jBadge = '<span class="chip bad">Not joined</span>';
+    } else if (!ji) {
+        jInner = '<div class="grid2"><div><label>Joining date *</label><input id="jn-date" type="date" value="' + esc(toDateIn(joinDef)) + '"></div><div><label>Notes</label><input id="jn-notes" placeholder="Optional"></div></div>' + '<div class="row-act"><button class="btn gold sm" onclick="doJoin(this,' + jq(id) + ')">Save joining date</button></div>';
+        jBadge = '<span class="chip up">Open</span>';
+    } else {
+        var dueNow = isDueToday(ji["Scheduled On"]);
+        jInner = '<div class="note">Joining date: <b>' + esc(dOnly(ji["Scheduled On"])) + "</b>" + (dueNow ? ' — <b style="color:#8A6206">due, confirm below</b>' : "") + "</div>" + '<label>Did the candidate join? *</label><div class="joinq">' + '<label><input type="radio" name="jq" value="yes" onchange="jqToggle()"> ✅ Yes — joined</label>' + '<label><input type="radio" name="jq" value="other" onchange="jqToggle()"> 📅 No — other date</label>' + '<label><input type="radio" name="jq" value="no" onchange="jqToggle()"> ❌ No — not coming</label></div>' + '<div id="jq-other" style="display:none"><div class="grid2"><div><label>New joining date *</label><input id="jq-date" type="date" value="' + esc(toDateIn(addH(24 * 3))) + '"></div><div></div></div></div>' + '<label>Notes</label><input id="jq-notes" placeholder="Optional — reason / remarks">' + '<div class="row-act"><button class="btn green sm" onclick="doJoinOut(this,' + jq(id) + ')">Save</button></div>';
+        jBadge = '<span class="chip today">Joining ' + esc(dOnly(ji["Scheduled On"])) + "</span>";
+    }
+    h += secBox(5, "Joining", ji ? "Date " + dOnly(ji["Scheduled On"]) : "", jBadge, jInner, jLocked ? "locked" : jDone && ji.Result === "Joined" ? "done" : "");
+    if (PARK.indexOf(c.Stage) >= 0) h += '<div class="note" style="color:var(--red);margin-top:10px">This lead is parked (' + esc(c.Stage) + "). Revive it from Parked / Rejected to continue.</div>";
+    h += '<div class="actions"><button class="btn ghost" onclick="mHist(' + jq(id) + ')">🗂 History</button><button class="btn ghost" onclick="closeModal()">Close</button></div>';
+    openModal(h, true);
+    if (focus) {
+        setTimeout(function() {
+            var s = document.getElementById("sec-" + focus), m = $("#modal");
+            if (s && m) {
+                m.scrollTop = s.offsetTop - 20;
+            }
+        }, 30);
+    }
+}
+
+function reopen(id, focus) {
+    return function() {
+        mLead(id, focus);
+    };
+}
+
+function ctcToggle() {
+    var b = $("#ctc-jbox");
+    if (b) b.style.display = v("ctc-res") === "Agreed" ? "block" : "none";
+}
+
+function jqToggle() {
+    var b = $("#jq-other");
+    if (b) b.style.display = rv("jq") === "other" ? "block" : "none";
+}
+
+function doFollow(b, id) {
+    var c = cand(id), when = fromInput(v("fu-when")), ty = v("fu-type") || "Call", rmk = v("fu-rmk"), t = nowS(), out = pendingOut(c);
+    if (!when) return showErr("Pick the follow-up date & time.");
+    var st = out === "Not Responding" ? c.Stage || "New" : fwd(c.Stage || "New", "Screening");
+    var note = "[" + (out || "Follow-up") + "] Next: " + ty + " " + when + (rmk ? " — " + rmk : "");
+    run(b, async function() {
+        await setByUUID("Candidates", id, {
+            Stage: st,
+            "Next Follow-up": when,
+            "Next Type": ty,
+            "Last Remarks": note,
+            "Updated On": t
+        });
+        await appendObj("Remarks", {
+            Timestamp: t,
+            "Candidate UUID": id,
+            "Candidate ID": c["Candidate ID"],
+            By: USER.name,
+            Stage: st,
+            Remarks: note,
+            "Next Follow-up": when
+        });
+        await logIt("Follow-up set", c["Candidate ID"] + " · " + c["Candidate Name"] + " · " + ty + " " + when);
+    }, "✅ Follow-up set");
+}
+
+async function upsertIv(id, c, r, fields) {
+    var i = ivRound(id, r);
+    if (i) await setByUUID("Interviews", i.UUID, fields); else await appendObj("Interviews", Object.assign({
+        UUID: uuid(),
+        "Candidate UUID": id,
+        "Candidate ID": c["Candidate ID"],
+        "Candidate Name": c["Candidate Name"],
+        Round: r
+    }, fields));
+}
+
+var R1_DONE = "✅ Round 1 interview done", R1_UNDO = "⬜ Round 1 interview marked not done", R1_MARK_NEXT = false;
+
+function r1On(c) {
+    var rm = remarksOf(c);
+    for (var i = rm.length - 1; i >= 0; i--) {
+        var x = String(rm[i].Remarks || "");
+        if (x.indexOf(R1_DONE) === 0) return rm[i].Timestamp || "done";
+        if (x.indexOf(R1_UNDO) === 0) return "";
+    }
+    return "";
+}
+
+function r1Click(b, id, focus) {
+    var c = cand(id);
+    if (!c) return;
+    if (!r1On(c)) {
+        R1_MARK_NEXT = true;
+        return doRound(b, id, "R1", focus);
+    }
+    var t = nowS(), rec = {
+        Timestamp: t,
+        "Candidate UUID": id,
+        "Candidate ID": c["Candidate ID"],
+        By: USER.name,
+        Stage: c.Stage || "New",
+        Remarks: R1_UNDO,
+        "Next Follow-up": ""
+    };
+    (DB["Remarks"] = DB["Remarks"] || []).push(Object.assign({
+        _row: 0
+    }, rec));
+    if (!PREVIEW) {
+        appendObj("Remarks", rec).catch(function(e) {
+            toast("⚠ " + e.message);
+        });
+        logIt("Round 1 marked not done", c["Candidate ID"] + " · " + c["Candidate Name"]).catch(function() {});
+    }
+    toast("⬜ Round 1 — marked not done");
+    render();
+    if ($("#veil").classList.contains("open") && $("#lead-" + id)) mLead(id, focus || "");
+}
+
+function doRound(b, id, r, focus) {
+    var markR1 = r === "R1" && R1_MARK_NEXT;
+    R1_MARK_NEXT = false;
+    var c = cand(id), p = planOf(r), t = nowS();
+    var when = fromInput(v(r + "-when")), mode = v(r + "-mode"), who = v(r + "-who"), res = v(r + "-res"), rt = v(r + "-rt"), fb = v(r + "-fb");
+    if (!when) return showErr(p.t + ": pick date & time.");
+    if (!mode) return showErr(p.t + ": pick or type the mode / venue.");
+    var cur = c.Stage || "New", cf;
+    if (!res) cf = {
+        Stage: fwd(cur, ST_MAP[r]),
+        "Next Follow-up": when,
+        "Next Type": "Interview"
+    }; else if (res === "Selected") cf = {
+        Stage: fwd(cur, AFTER[r]),
+        "Next Follow-up": addH(24),
+        "Next Type": r === "R3" ? "CTC" : "Interview"
+    }; else if (res === "Hold") cf = {
+        Stage: fwd(cur, ST_MAP[r]),
+        "Next Follow-up": addH(24),
+        "Next Type": "Call"
+    }; else cf = {
+        Stage: "Rejected",
+        "Next Follow-up": "",
+        "Next Type": ""
+    };
+    if (r === "R1") {
+        cf["Experience (Yrs)"] = v("R1-exp");
+        cf["Notice Period"] = v("R1-np");
+        cf["Current CTC"] = v("R1-cctc");
+        cf["Expected CTC"] = v("R1-ectc");
+    }
+    var note = p.t + " (" + who + ", " + mode + ") " + (res || "scheduled " + when) + (fb ? ": " + fb : "");
+    cf["Last Remarks"] = note;
+    cf["Updated On"] = t;
+    var after = focus && res ? null : res === "Rejected" ? null : reopen(id, focus || "");
+    run(b, async function() {
+        await upsertIv(id, c, r, {
+            "Scheduled On": when,
+            Mode: mode,
+            Interviewer: who,
+            Status: res ? "Done" : "Scheduled",
+            Rating: rt,
+            Result: res,
+            Feedback: fb,
+            "Updated By": USER.name,
+            "Updated On": t
+        });
+        await setByUUID("Candidates", id, cf);
+        await appendObj("Remarks", {
+            Timestamp: t,
+            "Candidate UUID": id,
+            "Candidate ID": c["Candidate ID"],
+            By: USER.name,
+            Stage: cf.Stage,
+            Remarks: note,
+            "Next Follow-up": cf["Next Follow-up"]
+        });
+        await logIt(p.t + " saved", c["Candidate ID"] + " · " + c["Candidate Name"] + " · " + (res || "scheduled") + " · " + who);
+        if (markR1) await appendObj("Remarks", {
+            Timestamp: nowS(),
+            "Candidate UUID": id,
+            "Candidate ID": c["Candidate ID"],
+            By: USER.name,
+            Stage: cf.Stage,
+            Remarks: R1_DONE,
+            "Next Follow-up": ""
+        });
+    }, "✅ " + p.t + " saved" + (res === "Selected" ? r === "R3" ? " — moved to CTC" : " — sent to " + planOf(ROUNDS[ROUNDS.indexOf(r) + 1]).short + "'s queue" : ""), after);
+}
+
+async function setCtcCols(id, f) {
+    try {
+        await setByUUID("Candidates", id, f);
+    } catch (e) {
+        toast("⚠ Saved, but Final CTC / Joining Date column not updated: " + e.message);
+    }
+}
+
+function doCTC(b, id) {
+    var c = cand(id), amt = v("ctc-amt"), agree = fromDateIn(v("ctc-agree")) || nowS(), res = v("ctc-res"), notes = v("ctc-notes"), t = nowS();
+    var join = res === "Agreed" ? fromDateIn(v("ctc-join")) : "";
+    if (!amt) return showErr("Enter the final CTC (₹ per month).");
+    if (res === "Agreed" && !join) return showErr("Agreed — pick the joining date.");
+    var fb = "Final CTC: ₹" + amt + "/month" + (res === "Agreed" ? " · Agreed on " + dOnly(agree) + " · Joining " + dOnly(join) : "") + (notes ? " · " + notes : ""), cur = c.Stage || "New", cf;
+    if (!res) cf = {
+        Stage: fwd(cur, "CTC Discussion"),
+        "Next Follow-up": addH(24),
+        "Next Type": "CTC"
+    }; else if (res === "Agreed") cf = {
+        Stage: fwd(cur, "Joining"),
+        "Next Follow-up": join,
+        "Next Type": "Joining"
+    }; else if (res === "Hold") cf = {
+        Stage: fwd(cur, "CTC Discussion"),
+        "Next Follow-up": addH(24),
+        "Next Type": "Call"
+    }; else cf = {
+        Stage: "Offer Declined",
+        "Next Follow-up": "",
+        "Next Type": ""
+    };
+    var note = "CTC discussion: " + pm(amt) + " · " + (res || "in discussion") + (res === "Agreed" ? " on " + dOnly(agree) + " · joining " + dOnly(join) : "") + (notes ? " — " + notes : "");
+    cf["Last Remarks"] = note;
+    cf["Updated On"] = t;
+    run(b, async function() {
+        await upsertIv(id, c, "CTC", {
+            "Scheduled On": agree,
+            Mode: "",
+            Interviewer: USER.name,
+            Status: res ? "Done" : "Scheduled",
+            Rating: "",
+            Result: res,
+            Feedback: fb,
+            "Updated By": USER.name,
+            "Updated On": t
+        });
+        if (res === "Agreed") await upsertIv(id, c, "Joining", {
+            "Scheduled On": join,
+            Mode: "",
+            Interviewer: USER.name,
+            Status: "Scheduled",
+            Rating: "",
+            Result: "",
+            Feedback: "",
+            "Updated By": USER.name,
+            "Updated On": t
+        });
+        await setByUUID("Candidates", id, cf);
+        await setCtcCols(id, res === "Agreed" ? {
+            "Final CTC": amt,
+            "Joining Date": dOnly(join)
+        } : {
+            "Final CTC": amt
+        });
+        await appendObj("Remarks", {
+            Timestamp: t,
+            "Candidate UUID": id,
+            "Candidate ID": c["Candidate ID"],
+            By: USER.name,
+            Stage: cf.Stage,
+            Remarks: note,
+            "Next Follow-up": cf["Next Follow-up"]
+        });
+        await logIt("CTC saved", c["Candidate ID"] + " · " + c["Candidate Name"] + " · " + pm(amt) + " · " + (res || "in discussion") + (join ? " · joining " + dOnly(join) : ""));
+    }, "✅ CTC saved" + (res === "Agreed" ? " — joining " + dOnly(join) : ""), res === "Not Agreed" ? null : reopen(id));
+}
+
+function doJoin(b, id) {
+    var c = cand(id), d = fromDateIn(v("jn-date")), notes = v("jn-notes"), t = nowS();
+    if (!d) return showErr("Pick the joining date.");
+    var note = "Joining date set: " + dOnly(d) + (notes ? " — " + notes : "");
+    run(b, async function() {
+        await upsertIv(id, c, "Joining", {
+            "Scheduled On": d,
+            Mode: "",
+            Interviewer: USER.name,
+            Status: "Scheduled",
+            Rating: "",
+            Result: "",
+            Feedback: notes,
+            "Updated By": USER.name,
+            "Updated On": t
+        });
+        await setByUUID("Candidates", id, {
+            Stage: fwd(c.Stage || "New", "Joining"),
+            "Next Follow-up": d,
+            "Next Type": "Joining",
+            "Last Remarks": note,
+            "Updated On": t
+        });
+        await setCtcCols(id, {
+            "Joining Date": dOnly(d)
+        });
+        await appendObj("Remarks", {
+            Timestamp: t,
+            "Candidate UUID": id,
+            "Candidate ID": c["Candidate ID"],
+            By: USER.name,
+            Stage: "Joining",
+            Remarks: note,
+            "Next Follow-up": d
+        });
+        await logIt("Joining date set", c["Candidate ID"] + " · " + c["Candidate Name"] + " · " + dOnly(d));
+    }, "✅ Joining date saved", reopen(id));
+}
+
+function doJoinOut(b, id) {
+    var c = cand(id), ji = ivRound(id, "Joining"), ans = rv("jq"), notes = v("jq-notes"), t = nowS();
+    if (!ji) return showErr("Save the joining date first.");
+    if (!ans) return showErr("Select Yes / Other date / No.");
+    var old = dOnly(ji["Scheduled On"]), ivf, cf, note, msg, after = null;
+    if (ans === "yes") {
+        ivf = {
+            Status: "Done",
+            Result: "Joined",
+            Feedback: notes || ji.Feedback || "",
+            "Updated By": USER.name,
+            "Updated On": t
+        };
+        note = "✅ Joined on " + old + " — lead done" + (notes ? " — " + notes : "");
+        cf = {
+            Stage: "Joined",
+            "Next Follow-up": "",
+            "Next Type": "",
+            "Last Remarks": note,
+            "Updated On": t
+        };
+        msg = "🎉 " + c["Candidate Name"] + " joined — lead done";
+    } else if (ans === "other") {
+        var nd = fromDateIn(v("jq-date"));
+        if (!nd) return showErr("Pick the new joining date.");
+        ivf = {
+            "Scheduled On": nd,
+            Status: "Scheduled",
+            Result: "",
+            Feedback: "Moved from " + old + (notes ? " — " + notes : ""),
+            "Updated By": USER.name,
+            "Updated On": t
+        };
+        note = "📅 Did not join on " + old + " — new joining date " + dOnly(nd) + (notes ? " — " + notes : "");
+        cf = {
+            Stage: "Joining",
+            "Next Follow-up": nd,
+            "Next Type": "Joining",
+            "Last Remarks": note,
+            "Updated On": t
+        };
+        msg = "📅 Joining moved to " + dOnly(nd);
+        after = reopen(id);
+    } else {
+        ivf = {
+            Status: "Done",
+            Result: "Not Joined",
+            Feedback: notes || "Not coming",
+            "Updated By": USER.name,
+            "Updated On": t
+        };
+        note = "❌ Did not join (due " + old + ")" + (notes ? " — " + notes : "");
+        cf = {
+            Stage: "Dropped / No Show",
+            "Next Follow-up": "",
+            "Next Type": "",
+            "Last Remarks": note,
+            "Updated On": t
+        };
+        msg = "❌ Marked not joined — lead closed";
+    }
+    if (ans === "yes" && !confirm("Confirm " + c["Candidate Name"] + " JOINED? This closes the lead.")) return;
+    run(b, async function() {
+        await setByUUID("Interviews", ji.UUID, ivf);
+        await setByUUID("Candidates", id, cf);
+        if (ans === "other") await setCtcCols(id, {
+            "Joining Date": dOnly(ivf["Scheduled On"])
+        });
+        await appendObj("Remarks", {
+            Timestamp: t,
+            "Candidate UUID": id,
+            "Candidate ID": c["Candidate ID"],
+            By: USER.name,
+            Stage: cf.Stage,
+            Remarks: note,
+            "Next Follow-up": cf["Next Follow-up"]
+        });
+        await logIt("Joining outcome", c["Candidate ID"] + " · " + c["Candidate Name"] + " · " + ans + " · " + note);
+    }, msg, after);
+}
+
+function mRoute(id) {
+    var c = cand(id);
+    openModal('<h3>Route candidate</h3><div class="sub">' + esc(c["Candidate ID"]) + " · " + esc(c["Candidate Name"]) + "</div>" + '<label>Route to</label><select id="r-route">' + sel(routeOpts().slice(1), R().length ? "L" + lanes()[0] : "") + "</select>" + '<label>First call at</label><input id="r-fu" type="datetime-local" value="' + toInput(addH(2)) + '">' + '<div class="actions"><button class="btn ghost" onclick="closeModal()">Cancel</button><button class="btn gold" onclick="doRoute(this,' + jq(id) + ')">Route →</button></div>');
+}
+
+function doRoute(b, id) {
+    var rt = resolveRoute(v("r-route"));
+    if (!rt) return showErr("Pick a lane or recruiter.");
+    var c = cand(id), t = nowS();
+    run(b, async function() {
+        await setByUUID("Candidates", id, {
+            Status: "Routed",
+            Lane: rt.lane,
+            Recruiter: rt.rec,
+            "Routed On": t,
+            Stage: c.Stage || "New",
+            "Next Follow-up": fromInput(v("r-fu")) || addH(2),
+            "Next Type": "Call",
+            "Updated On": t
+        });
+        await logIt("Candidate routed", c["Candidate ID"] + " · " + c["Candidate Name"] + " → FMS " + rt.lane + " / " + (rt.rec || "unassigned"));
+    }, "✅ Routed → FMS " + rt.lane + (rt.rec ? " · " + rt.rec : ""));
+}
+
+function mHist(id) {
+    var c = cand(id);
+    var rm = remarksOf(c).slice().reverse();
+    var iv = ivOf(id);
+    var tests = ACTIONS.filter(function(a) {
+        return a.tab;
+    }).map(function(a) {
+        var r = testResult(c, a);
+        return '<tr><td class="mono">' + esc(a.label) + "</td><td>" + (r ? scoreHtml(r) : sentAt(c, a.tag) ? '<span class="chip today">Sent · awaiting</span>' : '<span class="sub2">Not sent</span>') + "</td></tr>";
+    }).join("");
+    openModal("<h3>🗂 " + esc(c["Candidate Name"]) + '</h3><div class="sub">' + esc(c["Candidate ID"]) + " · " + esc(c.Position) + " · " + esc(c.Source) + " · created " + esc(c["Created On"]) + " by " + esc(c["Entered By"]) + "</div>" + '<div class="grid2" style="margin-top:10px;font-size:12.5px"><div>Exp: <b>' + esc(c["Experience (Yrs)"] || "—") + "</b> yrs · NP: <b>" + esc(c["Notice Period"] || "—") + "</b></div><div>CTC: <b>" + pm(c["Current CTC"]) + "</b> → <b>" + pm(c["Expected CTC"]) + "</b></div></div>" + (c.Notes ? '<div class="note">📝 Notes: ' + esc(c.Notes) + "</div>" : "") + "<label>Tests</label><table>" + tests + "</table>" + "<label>Steps</label>" + (iv.length ? "<table>" + iv.map(function(i) {
+        return '<tr><td class="mono">' + esc(i.Round) + '</td><td class="mono" style="font-size:11px">' + esc(i["Scheduled On"]) + '<div class="sub2">' + esc([ i.Mode, i.Interviewer ].filter(Boolean).join(" · ")) + "</div></td><td>" + esc(i.Status) + (i.Result ? " · " + resChip(i.Result) : "") + (i.Rating ? " · " + esc(i.Rating) + "/5" : "") + '<div class="sub2">' + esc(i.Feedback) + "</div></td></tr>";
+    }).join("") + "</table>" : '<div class="sub2">None</div>') + "<label>Remarks</label>" + (rm.length ? "<table>" + rm.map(function(r) {
+        return '<tr><td class="mono" style="font-size:11px;white-space:nowrap">' + esc(r.Timestamp) + '<div class="sub2">' + esc(r.By) + "</div></td><td>" + stageChip(r.Stage) + '<div style="margin-top:3px">' + esc(r.Remarks) + "</div></td></tr>";
+    }).join("") + "</table>" : '<div class="sub2">None</div>') + '<div class="actions"><button class="btn ghost" onclick="mLead(' + jq(id) + ')">← Lead card</button><button class="btn ghost" onclick="closeModal()">Close</button></div>', true);
+}
+
+function mEdit(id) {
+    var c = cand(id), skip = {
+        UUID: 1,
+        "Created On": 1,
+        "Entered By": 1
+    };
+    openModal('<h3>✎ Edit candidate</h3><div class="sub">Admin · ' + esc(c["Candidate ID"]) + ' · CTC values are ₹ per month</div><div class="grid2">' + H["Candidates"].filter(function(h) {
+        return !skip[h];
+    }).map(function(h, k) {
+        var val = c[h] || "";
+        if (h === "Stage") return "<div><label>" + esc(h) + '</label><select id="e-' + k + '" data-h="' + esc(h) + '">' + sel(PIPE.concat(PARK), val) + "</select></div>";
+        if (h === "Status") return "<div><label>" + esc(h) + '</label><select id="e-' + k + '" data-h="' + esc(h) + '">' + sel([ "Unrouted", "Routed" ], val) + "</select></div>";
+        if (h === "Position" || h === "Source") {
+            var lst = h === "Position" ? POSITIONS : SOURCES;
+            return "<div><label>" + esc(h) + "</label>" + combo("e-" + k, lst, h, val).replace("<input ", '<input data-h="' + esc(h) + '" ') + "</div>";
+        }
+        return "<div><label>" + esc(h) + (/CTC/.test(h) ? " (₹ / month)" : "") + '</label><input id="e-' + k + '" data-h="' + esc(h) + '" value="' + esc(val) + '"></div>';
+    }).join("") + "</div>" + '<div class="actions"><button class="btn ghost" onclick="closeModal()">Cancel</button><button class="btn gold" onclick="doEdit(this,' + jq(id) + ')">Save</button></div>');
+}
+
+function doEdit(b, id) {
+    var c = cand(id), ch = {};
+    document.querySelectorAll("#modal [data-h]").forEach(function(e) {
+        var h = e.dataset.h, nv = String(e.value).trim();
+        if (h === "Phone") nv = digits(nv);
+        if (nv !== String(c[h] || "")) ch[h] = nv;
+    });
+    if (!Object.keys(ch).length) {
+        closeModal();
+        return;
+    }
+    ch["Updated On"] = nowS();
+    run(b, async function() {
+        await setByUUID("Candidates", id, ch);
+        await logIt("Admin edit", c["Candidate ID"] + " · " + Object.keys(ch).filter(function(k) {
+            return k !== "Updated On";
+        }).join(", "));
+    }, "✅ Saved");
+}
+
+function mDel(id) {
+    var c = cand(id);
+    openModal('<h3>🗑 Delete candidate</h3><div class="sub">' + esc(c["Candidate ID"]) + " · " + esc(c["Candidate Name"]) + '</div><div class="note">Row is snapshotted to the Recycle Bin and can be restored anytime (Admin → Recycle Bin). Interviews & remarks stay linked.</div>' + '<label>Reason *</label><textarea id="d-why" rows="2" placeholder="e.g. duplicate / test entry"></textarea>' + '<div class="actions"><button class="btn ghost" onclick="closeModal()">Cancel</button><button class="btn danger" onclick="doDel(this,' + jq(id) + ')">Delete → Recycle Bin</button></div>');
+}
+
+function doDel(b, id) {
+    var c = cand(id), why = v("d-why");
+    if (!why) return showErr("Reason is required.");
+    run(b, async function() {
+        await api("del", {
+            tab: "Candidates",
+            by: {
+                col: "UUID",
+                value: id
+            },
+            actor: USER.name
+        });
+        await logIt("Candidate deleted → Recycle Bin", c["Candidate ID"] + " · " + c["Candidate Name"] + " — " + why);
+    }, "🗑 Moved to Recycle Bin");
+}
+
+function doRestore(b, row) {
+    if (!guard()) return;
+    if (!confirm("Restore this record?")) return;
+    run(b, async function() {
+        var bin = await fresh("Recycle Bin");
+        var x = bin.filter(function(r) {
+            return r._row === row;
+        })[0];
+        if (!x || x["Restored On"]) throw new Error("Bin entry changed — refresh and try again.");
+        var tab = x["Source Tab"];
+        if (!H[tab]) throw new Error('Unknown source tab "' + tab + '"');
+        var o = JSON.parse(x["Row JSON"]);
+        Object.keys(o).forEach(function(k) {
+            o[k] = cellStr(o[k]);
+        });
+        if (tab === "Candidates") {
+            var cur = await fresh("Candidates");
+            if (cur.some(function(c) {
+                return c.UUID === o.UUID;
+            })) throw new Error("Already present in Candidates.");
+        }
+        await appendObj(tab, o);
+        var vals = await api("read", {
+            tab: "Recycle Bin"
+        });
+        var ci = vals[0].map(String).indexOf("Restored On");
+        if (ci < 0) throw new Error('Recycle Bin has no "Restored On" column — app data looks damaged; restore it from the backup Sheet');
+        await api("set", {
+            tab: "Recycle Bin",
+            row: row,
+            col: ci + 1,
+            values: [ [ nowS() + " by " + USER.name ] ]
+        });
+        await logIt("Restored from Recycle Bin", tab + " · " + (o["Candidate ID"] || "") + " " + (o["Candidate Name"] || ""));
+    }, "↺ Restored");
+}
+
+function mRevive(id) {
+    var c = cand(id);
+    openModal('<h3>↺ Revive candidate</h3><div class="sub">' + esc(c["Candidate Name"]) + " · was " + esc(c.Stage) + "</div>" + '<label>Back to stage</label><select id="rv-st">' + sel(PIPE.slice(0, 7), "Screening") + '</select><label>Remarks *</label><textarea id="rv-rmk" rows="2"></textarea>' + '<label>Next follow-up</label><input id="rv-fu" type="datetime-local" value="' + toInput(addH(24)) + '">' + '<div class="actions"><button class="btn ghost" onclick="closeModal()">Cancel</button><button class="btn gold" onclick="doRevive(this,' + jq(id) + ')">Revive</button></div>');
+}
+
+function doRevive(b, id) {
+    var c = cand(id), rmk = v("rv-rmk"), st = v("rv-st"), t = nowS(), fu = fromInput(v("rv-fu")) || addH(24);
+    if (!rmk) return showErr("Remarks are required.");
+    run(b, async function() {
+        var f = {
+            Stage: st,
+            "Last Remarks": rmk,
+            "Next Follow-up": fu,
+            "Next Type": "Call",
+            "Updated On": t
+        };
+        if (c.Status !== "Routed") {
+            var ln = lanes()[0];
+            f.Status = "Routed";
+            f.Lane = ln;
+            f.Recruiter = c.Recruiter || pickRecruiter(ln);
+            f["Routed On"] = t;
+        }
+        await setByUUID("Candidates", id, f);
+        await appendObj("Remarks", {
+            Timestamp: t,
+            "Candidate UUID": id,
+            "Candidate ID": c["Candidate ID"],
+            By: USER.name,
+            Stage: st,
+            Remarks: "[Revived] " + rmk,
+            "Next Follow-up": fu
+        });
+        await logIt("Candidate revived", c["Candidate ID"] + " · " + c["Candidate Name"] + " → " + st);
+    }, "↺ Revived");
+}
+
+function mRec() {
+    openModal('<h3>+ Add recruiter</h3><label>Full name (as in Team Members) *</label><input id="rc-n"><div class="grid2"><div><label>Phone</label><input id="rc-p" type="tel"></div><div><label>Lane *</label><input id="rc-l" type="number" min="1" value="' + lanes().length + '"></div></div>' + '<div class="actions"><button class="btn ghost" onclick="closeModal()">Cancel</button><button class="btn gold" onclick="doRec(this)">Add</button></div>');
+}
+
+function doRec(b) {
+    var n = v("rc-n"), l = parseInt(v("rc-l"), 10);
+    if (!n || !l) return showErr("Name and lane are required.");
+    if (R().some(function(r) {
+        return r.Name.toLowerCase() === n.toLowerCase();
+    })) return showErr("Recruiter already exists.");
+    run(b, async function() {
+        await appendObj("Recruiters", {
+            Name: n,
+            Phone: digits(v("rc-p")),
+            Lane: l,
+            Active: "Yes"
+        });
+        await logIt("Recruiter added", n + " · FMS " + l);
+    }, "✅ Recruiter added");
+}
+
+function seedPreview() {
+    var t = function(h) {
+        return addH(h);
+    };
+    DB["Recruiters"] = [ {
+        Name: "Recruiter A",
+        Phone: "0000000001",
+        Lane: "1",
+        Active: "Yes"
+    }, {
+        Name: "Recruiter B",
+        Phone: "0000000002",
+        Lane: "1",
+        Active: "Yes"
+    }, {
+        Name: "Recruiter C",
+        Phone: "0000000003",
+        Lane: "2",
+        Active: "Yes"
+    } ];
+    var S = [ [ "Aman Sample", "Relationship Manager", "Naukri", "Recruiter A", 1, "New", t(-3), "Call", "", t(-30) ], [ "Bhavna Demo", "Sales Executive", "LinkedIn", "Recruiter B", 1, "Screening", t(2), "Call Done", "", t(-50) ], [ "Chetan Test", "Client Servicing", "Referral", "Recruiter A", 1, "Screening", t(20), "Suitable", "Call done · Suitable", t(-70) ], [ "Divya Placeholder", "MIS / Data", "Indeed", "Recruiter C", 2, "Interview R2", t(-1), "Interview", "Round 1 Selected", t(-120) ], [ "Eshan Example", "Relationship Manager", "Consultant", "Recruiter C", 2, "Joining", t(-2), "Joining", "CTC agreed", t(-200) ], [ "Farah Mock", "Tele-caller", "Walk-in", "Recruiter B", 1, "Joined", t(0), "", "Joined", t(-300) ], [ "Gaurav Dummy", "Operations", "Naukri", "Recruiter A", 1, "Rejected", "", "", "Not fit", t(-260) ], [ "Harleen Fake", "Intern", "Campus", "", null, "New", "", "", "", t(-5) ] ];
+    DB["Candidates"] = S.map(function(s, k) {
+        return {
+            _row: k + 2,
+            UUID: "demo-" + k,
+            "Candidate ID": "RC-" + String(k + 1).padStart(4, "0"),
+            "Created On": s[9],
+            "Candidate Name": s[0],
+            Phone: "98765" + String(1e4 + k * 1111).slice(0, 5),
+            Email: "",
+            City: k % 2 ? "City B" : "City A",
+            Position: s[1],
+            Source: s[2],
+            Reference: "",
+            "Experience (Yrs)": String(k % 4 + 1),
+            "Current CTC": String(18e3 + k * 1500),
+            "Expected CTC": String(22e3 + k * 2e3),
+            "Notice Period": [ "Immediate", "15 days", "30 days" ][k % 3],
+            "Resume Link": "",
+            Status: s[4] ? "Routed" : "Unrouted",
+            Lane: s[4] ? String(s[4]) : "",
+            Recruiter: s[3],
+            "Routed On": s[4] ? s[9] : "",
+            Stage: s[5],
+            "Next Follow-up": s[6],
+            "Next Type": s[7],
+            "Last Remarks": s[8],
+            "Updated On": t(-2),
+            "Entered By": "Admin"
+        };
+    });
+    DB["Interviews"] = [ {
+        _row: 2,
+        UUID: "iv-1",
+        "Candidate UUID": "demo-3",
+        "Candidate ID": "RC-0004",
+        "Candidate Name": "Divya Placeholder",
+        Round: "R1",
+        "Scheduled On": t(-48),
+        Mode: "Zoom",
+        Interviewer: "Interviewer One",
+        Status: "Done",
+        Rating: "4",
+        Result: "Selected",
+        Feedback: "Strong Excel"
+    }, {
+        _row: 3,
+        UUID: "iv-2",
+        "Candidate UUID": "demo-4",
+        "Candidate ID": "RC-0005",
+        "Candidate Name": "Eshan Example",
+        Round: "R1",
+        "Scheduled On": t(-150),
+        Mode: "In-person (office)",
+        Interviewer: "Interviewer One",
+        Status: "Done",
+        Rating: "4",
+        Result: "Selected",
+        Feedback: "Good"
+    }, {
+        _row: 4,
+        UUID: "iv-3",
+        "Candidate UUID": "demo-4",
+        "Candidate ID": "RC-0005",
+        "Candidate Name": "Eshan Example",
+        Round: "R2",
+        "Scheduled On": t(-100),
+        Mode: "Zoom",
+        Interviewer: "Interviewer Two",
+        Status: "Done",
+        Rating: "4",
+        Result: "Selected",
+        Feedback: "Good client handling"
+    }, {
+        _row: 5,
+        UUID: "iv-4",
+        "Candidate UUID": "demo-4",
+        "Candidate ID": "RC-0005",
+        "Candidate Name": "Eshan Example",
+        Round: "R3",
+        "Scheduled On": t(-80),
+        Mode: "In-person (office)",
+        Interviewer: "Admin",
+        Status: "Done",
+        Rating: "5",
+        Result: "Selected",
+        Feedback: "Approved"
+    }, {
+        _row: 6,
+        UUID: "iv-5",
+        "Candidate UUID": "demo-4",
+        "Candidate ID": "RC-0005",
+        "Candidate Name": "Eshan Example",
+        Round: "CTC",
+        "Scheduled On": t(-50),
+        Mode: "",
+        Interviewer: "Admin",
+        Status: "Done",
+        Rating: "",
+        Result: "Agreed",
+        Feedback: "Final CTC: ₹26000/month · Agreed on 01/10/2026 · Joining 03/10/2026"
+    }, {
+        _row: 7,
+        UUID: "iv-6",
+        "Candidate UUID": "demo-4",
+        "Candidate ID": "RC-0005",
+        "Candidate Name": "Eshan Example",
+        Round: "Joining",
+        "Scheduled On": t(-2),
+        Mode: "",
+        Interviewer: "Admin",
+        Status: "Scheduled",
+        Rating: "",
+        Result: "",
+        Feedback: ""
+    } ];
+    DB["Remarks"] = DB["Candidates"].filter(function(c) {
+        return c["Last Remarks"];
+    }).map(function(c, k) {
+        return {
+            _row: k + 2,
+            Timestamp: c["Updated On"],
+            "Candidate UUID": c.UUID,
+            "Candidate ID": c["Candidate ID"],
+            By: c.Recruiter || "Admin",
+            Stage: c.Stage,
+            Remarks: c["Last Remarks"],
+            "Next Follow-up": c["Next Follow-up"]
+        };
+    });
+    DB["IQ Results"] = [ {
+        _row: 2,
+        Timestamp: t(-20),
+        Name: "Chetan Test",
+        Phone: DB["Candidates"][2].Phone,
+        Email: "",
+        Role: "Client Servicing",
+        "Raw Score": "14",
+        "IQ Score": "112",
+        Answers: "11101110111011101100"
+    } ];
+    DB["DISC Results"] = [ {
+        _row: 2,
+        Timestamp: t(-18),
+        Name: "Chetan Test",
+        Phone: DB["Candidates"][2].Phone,
+        Email: "",
+        Role: "Client Servicing",
+        D: "6",
+        I: "4",
+        S: "5",
+        C: "5",
+        "DISC Type": "DS",
+        "Top Type": "D",
+        Counts: "D6 I4 S5 C5",
+        Summary: "Dominance — decisive, goal-driven, confident"
+    } ];
+    DB["Recycle Bin"] = [];
+    DB["Activity Log"] = [ {
+        _row: 2,
+        Timestamp: t(-1),
+        Who: "Admin",
+        Action: "Preview",
+        Details: "Sample data only"
+    } ];
+}
+</script>
+<script src="team.js"></script>
+</body>
+</html>
